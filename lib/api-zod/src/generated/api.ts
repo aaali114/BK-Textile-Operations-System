@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.10.1
+ * OpenAPI spec version: 0.11.0
  */
 import * as zod from 'zod';
 
@@ -21,15 +21,15 @@ export const HealthCheckResponse = zod.object({
  * @summary Get the operations overview
  */
 export const GetDashboardSummaryResponse = zod.object({
-  "activeOrders": zod.number().int(),
-  "dueThisMonth": zod.number().int(),
-  "overdueWork": zod.number().int(),
-  "materialsOnHold": zod.number().int(),
-  "readyToCut": zod.number().int(),
+  "activeOrders": zod.int(),
+  "dueThisMonth": zod.int(),
+  "overdueWork": zod.int(),
+  "materialsOnHold": zod.int(),
+  "readyToCut": zod.int(),
   "departmentPulse": zod.array(zod.object({
   "department": zod.enum(['merchandising', 'fabrication', 'sampling', 'accessories', 'greige_warehouse', 'dyed_warehouse', 'cutting', 'embellishment', 'stitching', 'washing', 'finishing', 'packing', 'export', 'accounts', 'admin']),
-  "openTasks": zod.number().int(),
-  "overdueTasks": zod.number().int()
+  "openTasks": zod.int(),
+  "overdueTasks": zod.int()
 })),
   "attentionItems": zod.array(zod.object({
   "id": zod.string(),
@@ -40,7 +40,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "createdAt": zod.coerce.date()
 })),
   "recentActivity": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "actor": zod.string(),
   "description": zod.string(),
   "entityType": zod.string(),
@@ -59,11 +59,11 @@ export const GetOrdersQueryParams = zod.object({
 })
 
 export const GetOrdersResponseItem = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "reference": zod.string(),
   "buyer": zod.string(),
-  "buyerId": zod.string().uuid().nullable(),
-  "invoiceNumber": zod.number().int().nullable().describe('BK invoice number, e.g. 4040'),
+  "buyerId": zod.uuid().nullable(),
+  "invoiceNumber": zod.int().nullable().describe('BK invoice number, e.g. 4040'),
   "invoiceRef": zod.string().nullable().describe('BK invoice reference, e.g. 4040/BK-SAS/2026'),
   "poReceivedAt": zod.coerce.date().nullable(),
   "poIssueDate": zod.coerce.date().nullable(),
@@ -74,7 +74,7 @@ export const GetOrdersResponseItem = zod.object({
   "countryOfOrigin": zod.string().nullable(),
   "overShipTolerancePct": zod.number().nullable().describe('e.g. 3 for 3% over PO quantity allowed'),
   "responsibleUserId": zod.string().nullish().describe('Merchandiser responsible for the order (may approve its documents)'),
-  "pcsPerCarton": zod.number().int().nullish().describe('Pieces per export carton (from the PO packing method'),
+  "pcsPerCarton": zod.int().nullish().describe('Pieces per export carton (from the PO packing method'),
   "garmentDescription": zod.string().nullish().describe('Garment description used on documents'),
   "agencyName": zod.string().nullable(),
   "previousOrderReference": zod.string().nullable(),
@@ -83,7 +83,7 @@ export const GetOrdersResponseItem = zod.object({
   "poNumber": zod.string().nullish(),
   "style": zod.string(),
   "description": zod.string().nullish(),
-  "quantity": zod.number().int(),
+  "quantity": zod.int(),
   "deliveryDate": zod.coerce.date(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
@@ -114,7 +114,7 @@ export const createOrderBodyCurrencyCodeMax = 3;
 
 export const CreateOrderBody = zod.object({
   "buyer": zod.string().min(1),
-  "buyerId": zod.string().uuid().optional(),
+  "buyerId": zod.uuid().optional(),
   "poReceivedAt": zod.coerce.date().optional().describe('Defaults to now; its year goes into the invoice reference'),
   "poIssueDate": zod.coerce.date().optional(),
   "endCustomer": zod.string().optional(),
@@ -130,17 +130,17 @@ export const CreateOrderBody = zod.object({
   "poNumber": zod.string().optional(),
   "style": zod.string().min(1),
   "description": zod.string().optional(),
-  "quantity": zod.number().int().min(1),
+  "quantity": zod.int().min(1),
   "deliveryDate": zod.coerce.date(),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']).optional()
 }).describe('Creating an order assigns the next BK invoice number. A PO number is required. Give buyerId, or a buyer name/abbreviation that matches a known buyer.')
 
 export const CreateOrderResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "reference": zod.string(),
   "buyer": zod.string(),
-  "buyerId": zod.string().uuid().nullable(),
-  "invoiceNumber": zod.number().int().nullable().describe('BK invoice number, e.g. 4040'),
+  "buyerId": zod.uuid().nullable(),
+  "invoiceNumber": zod.int().nullable().describe('BK invoice number, e.g. 4040'),
   "invoiceRef": zod.string().nullable().describe('BK invoice reference, e.g. 4040/BK-SAS/2026'),
   "poReceivedAt": zod.coerce.date().nullable(),
   "poIssueDate": zod.coerce.date().nullable(),
@@ -151,7 +151,7 @@ export const CreateOrderResponse = zod.object({
   "countryOfOrigin": zod.string().nullable(),
   "overShipTolerancePct": zod.number().nullable().describe('e.g. 3 for 3% over PO quantity allowed'),
   "responsibleUserId": zod.string().nullish().describe('Merchandiser responsible for the order (may approve its documents)'),
-  "pcsPerCarton": zod.number().int().nullish().describe('Pieces per export carton (from the PO packing method'),
+  "pcsPerCarton": zod.int().nullish().describe('Pieces per export carton (from the PO packing method'),
   "garmentDescription": zod.string().nullish().describe('Garment description used on documents'),
   "agencyName": zod.string().nullable(),
   "previousOrderReference": zod.string().nullable(),
@@ -160,7 +160,7 @@ export const CreateOrderResponse = zod.object({
   "poNumber": zod.string().nullish(),
   "style": zod.string(),
   "description": zod.string().nullish(),
-  "quantity": zod.number().int(),
+  "quantity": zod.int(),
   "deliveryDate": zod.coerce.date(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
@@ -176,15 +176,15 @@ export const CreateOrderResponse = zod.object({
  * @summary Get an order
  */
 export const GetOrderParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const GetOrderResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "reference": zod.string(),
   "buyer": zod.string(),
-  "buyerId": zod.string().uuid().nullable(),
-  "invoiceNumber": zod.number().int().nullable().describe('BK invoice number, e.g. 4040'),
+  "buyerId": zod.uuid().nullable(),
+  "invoiceNumber": zod.int().nullable().describe('BK invoice number, e.g. 4040'),
   "invoiceRef": zod.string().nullable().describe('BK invoice reference, e.g. 4040/BK-SAS/2026'),
   "poReceivedAt": zod.coerce.date().nullable(),
   "poIssueDate": zod.coerce.date().nullable(),
@@ -195,7 +195,7 @@ export const GetOrderResponse = zod.object({
   "countryOfOrigin": zod.string().nullable(),
   "overShipTolerancePct": zod.number().nullable().describe('e.g. 3 for 3% over PO quantity allowed'),
   "responsibleUserId": zod.string().nullish().describe('Merchandiser responsible for the order (may approve its documents)'),
-  "pcsPerCarton": zod.number().int().nullish().describe('Pieces per export carton (from the PO packing method'),
+  "pcsPerCarton": zod.int().nullish().describe('Pieces per export carton (from the PO packing method'),
   "garmentDescription": zod.string().nullish().describe('Garment description used on documents'),
   "agencyName": zod.string().nullable(),
   "previousOrderReference": zod.string().nullable(),
@@ -204,7 +204,7 @@ export const GetOrderResponse = zod.object({
   "poNumber": zod.string().nullish(),
   "style": zod.string(),
   "description": zod.string().nullish(),
-  "quantity": zod.number().int(),
+  "quantity": zod.int(),
   "deliveryDate": zod.coerce.date(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
@@ -220,7 +220,7 @@ export const GetOrderResponse = zod.object({
  * @summary Update an order
  */
 export const UpdateOrderParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const updateOrderBodyPcsPerCartonMax = 10000;
@@ -241,7 +241,7 @@ export const updateOrderBodyCurrencyCodeMax = 3;
 
 
 export const UpdateOrderBody = zod.object({
-  "pcsPerCarton": zod.number().int().min(1).max(updateOrderBodyPcsPerCartonMax).nullish(),
+  "pcsPerCarton": zod.int().min(1).max(updateOrderBodyPcsPerCartonMax).nullish(),
   "garmentDescription": zod.string().max(updateOrderBodyGarmentDescriptionMax).nullish(),
   "poIssueDate": zod.coerce.date().nullish(),
   "endCustomer": zod.string().nullish(),
@@ -258,18 +258,18 @@ export const UpdateOrderBody = zod.object({
   "poNumber": zod.string().nullish(),
   "style": zod.string().min(1).optional(),
   "description": zod.string().nullish(),
-  "quantity": zod.number().int().min(1).optional(),
+  "quantity": zod.int().min(1).optional(),
   "deliveryDate": zod.coerce.date().optional(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']).optional(),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']).optional()
 }).describe('The buyer and BK invoice cannot be changed here (invoice changes go through the admin endpoint).')
 
 export const UpdateOrderResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "reference": zod.string(),
   "buyer": zod.string(),
-  "buyerId": zod.string().uuid().nullable(),
-  "invoiceNumber": zod.number().int().nullable().describe('BK invoice number, e.g. 4040'),
+  "buyerId": zod.uuid().nullable(),
+  "invoiceNumber": zod.int().nullable().describe('BK invoice number, e.g. 4040'),
   "invoiceRef": zod.string().nullable().describe('BK invoice reference, e.g. 4040/BK-SAS/2026'),
   "poReceivedAt": zod.coerce.date().nullable(),
   "poIssueDate": zod.coerce.date().nullable(),
@@ -280,7 +280,7 @@ export const UpdateOrderResponse = zod.object({
   "countryOfOrigin": zod.string().nullable(),
   "overShipTolerancePct": zod.number().nullable().describe('e.g. 3 for 3% over PO quantity allowed'),
   "responsibleUserId": zod.string().nullish().describe('Merchandiser responsible for the order (may approve its documents)'),
-  "pcsPerCarton": zod.number().int().nullish().describe('Pieces per export carton (from the PO packing method'),
+  "pcsPerCarton": zod.int().nullish().describe('Pieces per export carton (from the PO packing method'),
   "garmentDescription": zod.string().nullish().describe('Garment description used on documents'),
   "agencyName": zod.string().nullable(),
   "previousOrderReference": zod.string().nullable(),
@@ -289,7 +289,7 @@ export const UpdateOrderResponse = zod.object({
   "poNumber": zod.string().nullish(),
   "style": zod.string(),
   "description": zod.string().nullish(),
-  "quantity": zod.number().int(),
+  "quantity": zod.int(),
   "deliveryDate": zod.coerce.date(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
@@ -305,18 +305,18 @@ export const UpdateOrderResponse = zod.object({
  * @summary Get the change history for an order
  */
 export const GetOrderActivityParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const GetOrderActivityResponseItem = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "actor": zod.string(),
   "actorId": zod.string().nullable(),
   "description": zod.string(),
   "source": zod.enum(['staff', 'email_intake', 'system']),
   "action": zod.string().nullable().describe('Machine-readable verb, e.g. size_qty.updated'),
   "details": zod.record(zod.string(), zod.unknown()).nullable().describe('Structured change data. For field changes: { changes: [{ field, from, to }] }'),
-  "sourceEmailId": zod.string().uuid().nullable().describe('Email the change was read from, when source is email_intake'),
+  "sourceEmailId": zod.uuid().nullable().describe('Email the change was read from, when source is email_intake'),
   "occurredAt": zod.coerce.date()
 })
 export const GetOrderActivityResponse = zod.array(GetOrderActivityResponseItem)
@@ -326,16 +326,16 @@ export const GetOrderActivityResponse = zod.array(GetOrderActivityResponseItem)
  * @summary List files attached to an order
  */
 export const GetOrderFilesParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const GetOrderFilesResponseItem = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "fileType": zod.enum(['document', 'garment_image']),
   "originalName": zod.string(),
   "contentType": zod.string(),
-  "sizeBytes": zod.number().int(),
+  "sizeBytes": zod.int(),
   "uploadedBy": zod.string(),
   "uploadedByName": zod.string(),
   "uploadedAt": zod.coerce.date()
@@ -347,7 +347,7 @@ export const GetOrderFilesResponse = zod.array(GetOrderFilesResponseItem)
  * @summary Request a private upload URL for an order file
  */
 export const RequestOrderFileUploadParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const requestOrderFileUploadBodyNameMax = 255;
@@ -362,12 +362,12 @@ export const RequestOrderFileUploadBody = zod.object({
   "fileType": zod.enum(['document', 'garment_image']),
   "name": zod.string().min(1).max(requestOrderFileUploadBodyNameMax),
   "contentType": zod.string().min(1).max(requestOrderFileUploadBodyContentTypeMax),
-  "sizeBytes": zod.number().int().min(1).max(requestOrderFileUploadBodySizeBytesMax)
+  "sizeBytes": zod.int().min(1).max(requestOrderFileUploadBodySizeBytesMax)
 })
 
 export const RequestOrderFileUploadResponse = zod.object({
-  "fileId": zod.string().uuid(),
-  "uploadURL": zod.string().url()
+  "fileId": zod.uuid(),
+  "uploadURL": zod.url()
 })
 
 
@@ -375,17 +375,17 @@ export const RequestOrderFileUploadResponse = zod.object({
  * @summary Confirm that an order file upload completed
  */
 export const CompleteOrderFileUploadParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "fileId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "fileId": zod.uuid()
 })
 
 export const CompleteOrderFileUploadResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "fileType": zod.enum(['document', 'garment_image']),
   "originalName": zod.string(),
   "contentType": zod.string(),
-  "sizeBytes": zod.number().int(),
+  "sizeBytes": zod.int(),
   "uploadedBy": zod.string(),
   "uploadedByName": zod.string(),
   "uploadedAt": zod.coerce.date()
@@ -397,7 +397,7 @@ export const CompleteOrderFileUploadResponse = zod.object({
  * @summary Delete an order (moves it to the Bin; restorable)
  */
 export const ArchiveOrderParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const archiveOrderBodyReasonMax = 500;
@@ -409,11 +409,11 @@ export const ArchiveOrderBody = zod.object({
 })
 
 export const ArchiveOrderResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "reference": zod.string(),
   "buyer": zod.string(),
-  "buyerId": zod.string().uuid().nullable(),
-  "invoiceNumber": zod.number().int().nullable().describe('BK invoice number, e.g. 4040'),
+  "buyerId": zod.uuid().nullable(),
+  "invoiceNumber": zod.int().nullable().describe('BK invoice number, e.g. 4040'),
   "invoiceRef": zod.string().nullable().describe('BK invoice reference, e.g. 4040/BK-SAS/2026'),
   "poReceivedAt": zod.coerce.date().nullable(),
   "poIssueDate": zod.coerce.date().nullable(),
@@ -424,7 +424,7 @@ export const ArchiveOrderResponse = zod.object({
   "countryOfOrigin": zod.string().nullable(),
   "overShipTolerancePct": zod.number().nullable().describe('e.g. 3 for 3% over PO quantity allowed'),
   "responsibleUserId": zod.string().nullish().describe('Merchandiser responsible for the order (may approve its documents)'),
-  "pcsPerCarton": zod.number().int().nullish().describe('Pieces per export carton (from the PO packing method'),
+  "pcsPerCarton": zod.int().nullish().describe('Pieces per export carton (from the PO packing method'),
   "garmentDescription": zod.string().nullish().describe('Garment description used on documents'),
   "agencyName": zod.string().nullable(),
   "previousOrderReference": zod.string().nullable(),
@@ -433,7 +433,7 @@ export const ArchiveOrderResponse = zod.object({
   "poNumber": zod.string().nullish(),
   "style": zod.string(),
   "description": zod.string().nullish(),
-  "quantity": zod.number().int(),
+  "quantity": zod.int(),
   "deliveryDate": zod.coerce.date(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
@@ -449,15 +449,15 @@ export const ArchiveOrderResponse = zod.object({
  * @summary Restore an order from the Bin
  */
 export const RestoreOrderParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const RestoreOrderResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "reference": zod.string(),
   "buyer": zod.string(),
-  "buyerId": zod.string().uuid().nullable(),
-  "invoiceNumber": zod.number().int().nullable().describe('BK invoice number, e.g. 4040'),
+  "buyerId": zod.uuid().nullable(),
+  "invoiceNumber": zod.int().nullable().describe('BK invoice number, e.g. 4040'),
   "invoiceRef": zod.string().nullable().describe('BK invoice reference, e.g. 4040/BK-SAS/2026'),
   "poReceivedAt": zod.coerce.date().nullable(),
   "poIssueDate": zod.coerce.date().nullable(),
@@ -468,7 +468,7 @@ export const RestoreOrderResponse = zod.object({
   "countryOfOrigin": zod.string().nullable(),
   "overShipTolerancePct": zod.number().nullable().describe('e.g. 3 for 3% over PO quantity allowed'),
   "responsibleUserId": zod.string().nullish().describe('Merchandiser responsible for the order (may approve its documents)'),
-  "pcsPerCarton": zod.number().int().nullish().describe('Pieces per export carton (from the PO packing method'),
+  "pcsPerCarton": zod.int().nullish().describe('Pieces per export carton (from the PO packing method'),
   "garmentDescription": zod.string().nullish().describe('Garment description used on documents'),
   "agencyName": zod.string().nullable(),
   "previousOrderReference": zod.string().nullable(),
@@ -477,7 +477,7 @@ export const RestoreOrderResponse = zod.object({
   "poNumber": zod.string().nullish(),
   "style": zod.string(),
   "description": zod.string().nullish(),
-  "quantity": zod.number().int(),
+  "quantity": zod.int(),
   "deliveryDate": zod.coerce.date(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
@@ -493,8 +493,8 @@ export const RestoreOrderResponse = zod.object({
  * @summary Delete an image or file from an order (moves it to the Bin)
  */
 export const ArchiveOrderFileParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "fileId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "fileId": zod.uuid()
 })
 
 export const archiveOrderFileBodyReasonMax = 500;
@@ -512,8 +512,8 @@ export const ArchiveOrderFileResponse = zod.void()
  * @summary Restore an image or file from the Bin
  */
 export const RestoreOrderFileParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "fileId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "fileId": zod.uuid()
 })
 
 export const RestoreOrderFileResponse = zod.void()
@@ -523,8 +523,8 @@ export const RestoreOrderFileResponse = zod.void()
  * @summary View or download a private order file
  */
 export const DownloadOrderFileParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "fileId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "fileId": zod.uuid()
 })
 
 export const DownloadOrderFileResponse = zod.unknown()
@@ -534,8 +534,8 @@ export const DownloadOrderFileResponse = zod.unknown()
  * @summary View a private order file inline
  */
 export const PreviewOrderFileParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "fileId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "fileId": zod.uuid()
 })
 
 export const PreviewOrderFileResponse = zod.unknown()
@@ -561,7 +561,10 @@ export const GetCurrentUserResponse = zod.object({
   "materials": zod.enum(['none', 'read', 'write']),
   "quality": zod.enum(['none', 'read', 'write'])
 }),
-  "permissions": zod.array(zod.enum(['invoice_override', 'commercial_edit', 'intake_run', 'prepare_documents', 'approve_documents']).describe('invoice_override = change the invoice counter or an order\'s BK invoice; commercial_edit = create orders and edit buyer, PO, value, terms, quantity and dates; intake_run = read the mailbox and re-apply emails; prepare_documents = draft, edit and submit documents; approve_documents = approve or send back documents (as administrator, deputy or the order\'s responsible merchandiser, never one\'s own)'))
+  "permissions": zod.array(zod.enum(['invoice_override', 'commercial_edit', 'intake_run', 'prepare_documents', 'approve_documents']).describe('invoice_override = change the invoice counter or an order\'s BK invoice; commercial_edit = create orders and edit buyer, PO, value, terms, quantity and dates; intake_run = read the mailbox and re-apply emails; prepare_documents = draft, edit and submit documents; approve_documents = approve or send back documents (as administrator, deputy or the order\'s responsible merchandiser, never one\'s own)')),
+  "emailAllowed": zod.boolean().optional().describe('The sign-in email is a staff address (or a listed exception). False: the account cannot be approved.'),
+  "mfaRequired": zod.boolean().optional().describe('Administrator or deputy who must turn on two-step verification and sign in again; until then they have no access.'),
+  "secondFactorVerified": zod.boolean().nullish().describe('This session passed two-step verification (null when unknown)')
 })
 
 
@@ -584,9 +587,9 @@ export const ListDashboardSourcesResponseItem = zod.object({
   "value": zod.string(),
   "label": zod.string()
 })).optional(),
-  "min": zod.number().int().optional(),
-  "max": zod.number().int().optional(),
-  "default": zod.union([zod.string(),zod.number().int()])
+  "min": zod.int().optional(),
+  "max": zod.int().optional(),
+  "default": zod.union([zod.string(),zod.int()])
 }))
 })
 export const ListDashboardSourcesResponse = zod.array(ListDashboardSourcesResponseItem)
@@ -648,7 +651,7 @@ export const listDashboardsResponseTemplateLayoutWidgetsMax = 30;
 
 export const ListDashboardsResponse = zod.object({
   "dashboards": zod.array(zod.object({
-  "id": zod.string().uuid().nullable().describe('Null for the built-in standard layout'),
+  "id": zod.uuid().nullable().describe('Null for the built-in standard layout'),
   "scope": zod.enum(['user', 'department', 'builtin']),
   "name": zod.string(),
   "department": zod.string().nullable(),
@@ -660,10 +663,10 @@ export const ListDashboardsResponse = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(listDashboardsResponseDashboardsItemLayoutWidgetsItemXMin).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(listDashboardsResponseDashboardsItemLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemHMax),
+  "x": zod.int().min(listDashboardsResponseDashboardsItemLayoutWidgetsItemXMin).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(listDashboardsResponseDashboardsItemLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(listDashboardsResponseDashboardsItemLayoutWidgetsMax)
 }),
@@ -671,7 +674,7 @@ export const ListDashboardsResponse = zod.object({
   "updatedBy": zod.string().nullable()
 })),
   "template": zod.object({
-  "id": zod.string().uuid().nullable().describe('Null for the built-in standard layout'),
+  "id": zod.uuid().nullable().describe('Null for the built-in standard layout'),
   "scope": zod.enum(['user', 'department', 'builtin']),
   "name": zod.string(),
   "department": zod.string().nullable(),
@@ -683,10 +686,10 @@ export const ListDashboardsResponse = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(listDashboardsResponseTemplateLayoutWidgetsItemXMin).max(listDashboardsResponseTemplateLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(listDashboardsResponseTemplateLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(listDashboardsResponseTemplateLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(listDashboardsResponseTemplateLayoutWidgetsItemHMax),
+  "x": zod.int().min(listDashboardsResponseTemplateLayoutWidgetsItemXMin).max(listDashboardsResponseTemplateLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(listDashboardsResponseTemplateLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(listDashboardsResponseTemplateLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(listDashboardsResponseTemplateLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(listDashboardsResponseTemplateLayoutWidgetsMax)
 }),
@@ -723,10 +726,10 @@ export const CreateDashboardBody = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(createDashboardBodyLayoutWidgetsItemXMin).max(createDashboardBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(createDashboardBodyLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(createDashboardBodyLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(createDashboardBodyLayoutWidgetsItemHMax),
+  "x": zod.int().min(createDashboardBodyLayoutWidgetsItemXMin).max(createDashboardBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(createDashboardBodyLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(createDashboardBodyLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(createDashboardBodyLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(createDashboardBodyLayoutWidgetsMax)
 }),
@@ -747,7 +750,7 @@ export const createDashboardResponseLayoutWidgetsMax = 30;
 
 
 export const CreateDashboardResponse = zod.object({
-  "id": zod.string().uuid().nullable().describe('Null for the built-in standard layout'),
+  "id": zod.uuid().nullable().describe('Null for the built-in standard layout'),
   "scope": zod.enum(['user', 'department', 'builtin']),
   "name": zod.string(),
   "department": zod.string().nullable(),
@@ -759,10 +762,10 @@ export const CreateDashboardResponse = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(createDashboardResponseLayoutWidgetsItemXMin).max(createDashboardResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(createDashboardResponseLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(createDashboardResponseLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(createDashboardResponseLayoutWidgetsItemHMax),
+  "x": zod.int().min(createDashboardResponseLayoutWidgetsItemXMin).max(createDashboardResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(createDashboardResponseLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(createDashboardResponseLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(createDashboardResponseLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(createDashboardResponseLayoutWidgetsMax)
 }),
@@ -775,7 +778,7 @@ export const CreateDashboardResponse = zod.object({
  * @summary Rename, re-arrange or make default one of your dashboards
  */
 export const UpdateDashboardParams = zod.object({
-  "dashboardId": zod.coerce.string().uuid()
+  "dashboardId": zod.uuid()
 })
 
 export const updateDashboardBodyNameMax = 80;
@@ -802,10 +805,10 @@ export const UpdateDashboardBody = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(updateDashboardBodyLayoutWidgetsItemXMin).max(updateDashboardBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(updateDashboardBodyLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(updateDashboardBodyLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(updateDashboardBodyLayoutWidgetsItemHMax),
+  "x": zod.int().min(updateDashboardBodyLayoutWidgetsItemXMin).max(updateDashboardBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(updateDashboardBodyLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(updateDashboardBodyLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(updateDashboardBodyLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(updateDashboardBodyLayoutWidgetsMax)
 }).optional(),
@@ -826,7 +829,7 @@ export const updateDashboardResponseLayoutWidgetsMax = 30;
 
 
 export const UpdateDashboardResponse = zod.object({
-  "id": zod.string().uuid().nullable().describe('Null for the built-in standard layout'),
+  "id": zod.uuid().nullable().describe('Null for the built-in standard layout'),
   "scope": zod.enum(['user', 'department', 'builtin']),
   "name": zod.string(),
   "department": zod.string().nullable(),
@@ -838,10 +841,10 @@ export const UpdateDashboardResponse = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(updateDashboardResponseLayoutWidgetsItemXMin).max(updateDashboardResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(updateDashboardResponseLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(updateDashboardResponseLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(updateDashboardResponseLayoutWidgetsItemHMax),
+  "x": zod.int().min(updateDashboardResponseLayoutWidgetsItemXMin).max(updateDashboardResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(updateDashboardResponseLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(updateDashboardResponseLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(updateDashboardResponseLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(updateDashboardResponseLayoutWidgetsMax)
 }),
@@ -854,7 +857,7 @@ export const UpdateDashboardResponse = zod.object({
  * @summary Delete one of your dashboards
  */
 export const DeleteDashboardParams = zod.object({
-  "dashboardId": zod.coerce.string().uuid()
+  "dashboardId": zod.uuid()
 })
 
 export const DeleteDashboardResponse = zod.void()
@@ -877,7 +880,7 @@ export const listDashboardTemplatesResponseLayoutWidgetsMax = 30;
 
 
 export const ListDashboardTemplatesResponseItem = zod.object({
-  "id": zod.string().uuid().nullable().describe('Null for the built-in standard layout'),
+  "id": zod.uuid().nullable().describe('Null for the built-in standard layout'),
   "scope": zod.enum(['user', 'department', 'builtin']),
   "name": zod.string(),
   "department": zod.string().nullable(),
@@ -889,10 +892,10 @@ export const ListDashboardTemplatesResponseItem = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(listDashboardTemplatesResponseLayoutWidgetsItemXMin).max(listDashboardTemplatesResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(listDashboardTemplatesResponseLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(listDashboardTemplatesResponseLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(listDashboardTemplatesResponseLayoutWidgetsItemHMax),
+  "x": zod.int().min(listDashboardTemplatesResponseLayoutWidgetsItemXMin).max(listDashboardTemplatesResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(listDashboardTemplatesResponseLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(listDashboardTemplatesResponseLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(listDashboardTemplatesResponseLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(listDashboardTemplatesResponseLayoutWidgetsMax)
 }),
@@ -936,10 +939,10 @@ export const SaveDashboardTemplateBody = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(saveDashboardTemplateBodyLayoutWidgetsItemXMin).max(saveDashboardTemplateBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(saveDashboardTemplateBodyLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(saveDashboardTemplateBodyLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(saveDashboardTemplateBodyLayoutWidgetsItemHMax),
+  "x": zod.int().min(saveDashboardTemplateBodyLayoutWidgetsItemXMin).max(saveDashboardTemplateBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(saveDashboardTemplateBodyLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(saveDashboardTemplateBodyLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(saveDashboardTemplateBodyLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(saveDashboardTemplateBodyLayoutWidgetsMax)
 })
@@ -959,7 +962,7 @@ export const saveDashboardTemplateResponseLayoutWidgetsMax = 30;
 
 
 export const SaveDashboardTemplateResponse = zod.object({
-  "id": zod.string().uuid().nullable().describe('Null for the built-in standard layout'),
+  "id": zod.uuid().nullable().describe('Null for the built-in standard layout'),
   "scope": zod.enum(['user', 'department', 'builtin']),
   "name": zod.string(),
   "department": zod.string().nullable(),
@@ -971,10 +974,10 @@ export const SaveDashboardTemplateResponse = zod.object({
   "viz": zod.enum(['kpi', 'table', 'bar', 'line', 'pie']),
   "title": zod.string().nullish().describe('Optional custom title (max 80)'),
   "params": zod.record(zod.string(), zod.unknown()).optional(),
-  "x": zod.number().int().min(saveDashboardTemplateResponseLayoutWidgetsItemXMin).max(saveDashboardTemplateResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
-  "y": zod.number().int().min(saveDashboardTemplateResponseLayoutWidgetsItemYMin),
-  "w": zod.number().int().min(1).max(saveDashboardTemplateResponseLayoutWidgetsItemWMax),
-  "h": zod.number().int().min(1).max(saveDashboardTemplateResponseLayoutWidgetsItemHMax),
+  "x": zod.int().min(saveDashboardTemplateResponseLayoutWidgetsItemXMin).max(saveDashboardTemplateResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
+  "y": zod.int().min(saveDashboardTemplateResponseLayoutWidgetsItemYMin),
+  "w": zod.int().min(1).max(saveDashboardTemplateResponseLayoutWidgetsItemWMax),
+  "h": zod.int().min(1).max(saveDashboardTemplateResponseLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(saveDashboardTemplateResponseLayoutWidgetsMax)
 }),
@@ -1000,7 +1003,7 @@ export const DeleteDashboardTemplateResponse = zod.void()
  * @summary An order's documents, all revisions (newest first per type)
  */
 export const ListOrderDocumentsParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const listOrderDocumentsResponseDataOneCompanyNameMax = 120;
@@ -1014,16 +1017,16 @@ export const listOrderDocumentsResponseDataOneCompanyAddressMax = 300;
 
 
 export const ListOrderDocumentsResponseItem = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "type": zod.enum(['cutting_program', 'packing_list']),
   "title": zod.string(),
-  "revision": zod.number().int(),
+  "revision": zod.int(),
   "status": zod.enum(['draft', 'in_review', 'changes_requested', 'approved', 'superseded']),
   "docNumber": zod.string(),
   "settings": zod.object({
   "allowancePct": zod.number().describe('Cutting/packing margin over buyer quantity (default 5)'),
-  "pcsPerCarton": zod.number().int().nullable().describe('Overrides the order\'s pieces per carton'),
+  "pcsPerCarton": zod.int().nullable().describe('Overrides the order\'s pieces per carton'),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1067,14 +1070,14 @@ export const ListOrderDocumentsResponseItem = zod.object({
   "invoiceRef": zod.string().nullable()
 }),
   "allowancePct": zod.number(),
-  "pcsPerCarton": zod.number().int().nullable(),
+  "pcsPerCarton": zod.int().nullable(),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.array(zod.object({
   "lineId": zod.string(),
   "finish": zod.string(),
   "styleNumber": zod.string(),
-  "lineQty": zod.number().int(),
+  "lineQty": zod.int(),
   "descriptionLines": zod.array(zod.string()),
   "quality": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
@@ -1082,27 +1085,27 @@ export const ListOrderDocumentsResponseItem = zod.object({
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int()
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int()
 })),
   "packingRows": zod.array(zod.object({
-  "cartonFrom": zod.number().int(),
-  "cartonTo": zod.number().int(),
+  "cartonFrom": zod.int(),
+  "cartonTo": zod.int(),
   "po": zod.string(),
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actualQty": zod.number().int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
-  "cartons": zod.number().int(),
-  "perCarton": zod.number().int(),
-  "totalPcs": zod.number().int()
+  "actualQty": zod.int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
+  "cartons": zod.int(),
+  "perCarton": zod.int(),
+  "totalPcs": zod.int()
 })),
   "totals": zod.object({
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int(),
-  "cartons": zod.number().int(),
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int(),
+  "cartons": zod.int(),
   "dozens": zod.number()
 })
 })),
@@ -1116,7 +1119,7 @@ export const ListOrderDocumentsResponse = zod.array(ListOrderDocumentsResponseIt
  * @summary Start a draft (or a new revision after approval) of a document type
  */
 export const CreateOrderDocumentParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const CreateOrderDocumentBody = zod.object({
@@ -1134,16 +1137,16 @@ export const createOrderDocumentResponseDataOneCompanyAddressMax = 300;
 
 
 export const CreateOrderDocumentResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "type": zod.enum(['cutting_program', 'packing_list']),
   "title": zod.string(),
-  "revision": zod.number().int(),
+  "revision": zod.int(),
   "status": zod.enum(['draft', 'in_review', 'changes_requested', 'approved', 'superseded']),
   "docNumber": zod.string(),
   "settings": zod.object({
   "allowancePct": zod.number().describe('Cutting/packing margin over buyer quantity (default 5)'),
-  "pcsPerCarton": zod.number().int().nullable().describe('Overrides the order\'s pieces per carton'),
+  "pcsPerCarton": zod.int().nullable().describe('Overrides the order\'s pieces per carton'),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1187,14 +1190,14 @@ export const CreateOrderDocumentResponse = zod.object({
   "invoiceRef": zod.string().nullable()
 }),
   "allowancePct": zod.number(),
-  "pcsPerCarton": zod.number().int().nullable(),
+  "pcsPerCarton": zod.int().nullable(),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.array(zod.object({
   "lineId": zod.string(),
   "finish": zod.string(),
   "styleNumber": zod.string(),
-  "lineQty": zod.number().int(),
+  "lineQty": zod.int(),
   "descriptionLines": zod.array(zod.string()),
   "quality": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
@@ -1202,27 +1205,27 @@ export const CreateOrderDocumentResponse = zod.object({
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int()
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int()
 })),
   "packingRows": zod.array(zod.object({
-  "cartonFrom": zod.number().int(),
-  "cartonTo": zod.number().int(),
+  "cartonFrom": zod.int(),
+  "cartonTo": zod.int(),
   "po": zod.string(),
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actualQty": zod.number().int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
-  "cartons": zod.number().int(),
-  "perCarton": zod.number().int(),
-  "totalPcs": zod.number().int()
+  "actualQty": zod.int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
+  "cartons": zod.int(),
+  "perCarton": zod.int(),
+  "totalPcs": zod.int()
 })),
   "totals": zod.object({
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int(),
-  "cartons": zod.number().int(),
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int(),
+  "cartons": zod.int(),
   "dozens": zod.number()
 })
 })),
@@ -1235,8 +1238,8 @@ export const CreateOrderDocumentResponse = zod.object({
  * @summary One document with its data (live for drafts, frozen for approved)
  */
 export const GetOrderDocumentParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "documentId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "documentId": zod.uuid()
 })
 
 export const getOrderDocumentResponseDataOneCompanyNameMax = 120;
@@ -1250,16 +1253,16 @@ export const getOrderDocumentResponseDataOneCompanyAddressMax = 300;
 
 
 export const GetOrderDocumentResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "type": zod.enum(['cutting_program', 'packing_list']),
   "title": zod.string(),
-  "revision": zod.number().int(),
+  "revision": zod.int(),
   "status": zod.enum(['draft', 'in_review', 'changes_requested', 'approved', 'superseded']),
   "docNumber": zod.string(),
   "settings": zod.object({
   "allowancePct": zod.number().describe('Cutting/packing margin over buyer quantity (default 5)'),
-  "pcsPerCarton": zod.number().int().nullable().describe('Overrides the order\'s pieces per carton'),
+  "pcsPerCarton": zod.int().nullable().describe('Overrides the order\'s pieces per carton'),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1303,14 +1306,14 @@ export const GetOrderDocumentResponse = zod.object({
   "invoiceRef": zod.string().nullable()
 }),
   "allowancePct": zod.number(),
-  "pcsPerCarton": zod.number().int().nullable(),
+  "pcsPerCarton": zod.int().nullable(),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.array(zod.object({
   "lineId": zod.string(),
   "finish": zod.string(),
   "styleNumber": zod.string(),
-  "lineQty": zod.number().int(),
+  "lineQty": zod.int(),
   "descriptionLines": zod.array(zod.string()),
   "quality": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
@@ -1318,27 +1321,27 @@ export const GetOrderDocumentResponse = zod.object({
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int()
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int()
 })),
   "packingRows": zod.array(zod.object({
-  "cartonFrom": zod.number().int(),
-  "cartonTo": zod.number().int(),
+  "cartonFrom": zod.int(),
+  "cartonTo": zod.int(),
   "po": zod.string(),
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actualQty": zod.number().int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
-  "cartons": zod.number().int(),
-  "perCarton": zod.number().int(),
-  "totalPcs": zod.number().int()
+  "actualQty": zod.int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
+  "cartons": zod.int(),
+  "perCarton": zod.int(),
+  "totalPcs": zod.int()
 })),
   "totals": zod.object({
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int(),
-  "cartons": zod.number().int(),
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int(),
+  "cartons": zod.int(),
   "dozens": zod.number()
 })
 })),
@@ -1351,8 +1354,8 @@ export const GetOrderDocumentResponse = zod.object({
  * @summary Edit a draft's settings (allowance, pieces per carton, texts)
  */
 export const UpdateOrderDocumentParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "documentId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "documentId": zod.uuid()
 })
 
 export const updateOrderDocumentBodyAllowancePctMin = 0;
@@ -1372,7 +1375,7 @@ export const updateOrderDocumentBodySectionsQualityMax = 200;
 
 export const UpdateOrderDocumentBody = zod.object({
   "allowancePct": zod.number().min(updateOrderDocumentBodyAllowancePctMin).max(updateOrderDocumentBodyAllowancePctMax).optional(),
-  "pcsPerCarton": zod.number().int().min(1).max(updateOrderDocumentBodyPcsPerCartonMax).nullish(),
+  "pcsPerCarton": zod.int().min(1).max(updateOrderDocumentBodyPcsPerCartonMax).nullish(),
   "previousReference": zod.string().max(updateOrderDocumentBodyPreviousReferenceMax).nullish(),
   "remarks": zod.string().max(updateOrderDocumentBodyRemarksMax).nullish(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1392,16 +1395,16 @@ export const updateOrderDocumentResponseDataOneCompanyAddressMax = 300;
 
 
 export const UpdateOrderDocumentResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "type": zod.enum(['cutting_program', 'packing_list']),
   "title": zod.string(),
-  "revision": zod.number().int(),
+  "revision": zod.int(),
   "status": zod.enum(['draft', 'in_review', 'changes_requested', 'approved', 'superseded']),
   "docNumber": zod.string(),
   "settings": zod.object({
   "allowancePct": zod.number().describe('Cutting/packing margin over buyer quantity (default 5)'),
-  "pcsPerCarton": zod.number().int().nullable().describe('Overrides the order\'s pieces per carton'),
+  "pcsPerCarton": zod.int().nullable().describe('Overrides the order\'s pieces per carton'),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1445,14 +1448,14 @@ export const UpdateOrderDocumentResponse = zod.object({
   "invoiceRef": zod.string().nullable()
 }),
   "allowancePct": zod.number(),
-  "pcsPerCarton": zod.number().int().nullable(),
+  "pcsPerCarton": zod.int().nullable(),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.array(zod.object({
   "lineId": zod.string(),
   "finish": zod.string(),
   "styleNumber": zod.string(),
-  "lineQty": zod.number().int(),
+  "lineQty": zod.int(),
   "descriptionLines": zod.array(zod.string()),
   "quality": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
@@ -1460,27 +1463,27 @@ export const UpdateOrderDocumentResponse = zod.object({
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int()
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int()
 })),
   "packingRows": zod.array(zod.object({
-  "cartonFrom": zod.number().int(),
-  "cartonTo": zod.number().int(),
+  "cartonFrom": zod.int(),
+  "cartonTo": zod.int(),
   "po": zod.string(),
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actualQty": zod.number().int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
-  "cartons": zod.number().int(),
-  "perCarton": zod.number().int(),
-  "totalPcs": zod.number().int()
+  "actualQty": zod.int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
+  "cartons": zod.int(),
+  "perCarton": zod.int(),
+  "totalPcs": zod.int()
 })),
   "totals": zod.object({
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int(),
-  "cartons": zod.number().int(),
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int(),
+  "cartons": zod.int(),
   "dozens": zod.number()
 })
 })),
@@ -1493,8 +1496,8 @@ export const UpdateOrderDocumentResponse = zod.object({
  * @summary Send a draft for approval
  */
 export const SubmitOrderDocumentParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "documentId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "documentId": zod.uuid()
 })
 
 export const submitOrderDocumentResponseDataOneCompanyNameMax = 120;
@@ -1508,16 +1511,16 @@ export const submitOrderDocumentResponseDataOneCompanyAddressMax = 300;
 
 
 export const SubmitOrderDocumentResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "type": zod.enum(['cutting_program', 'packing_list']),
   "title": zod.string(),
-  "revision": zod.number().int(),
+  "revision": zod.int(),
   "status": zod.enum(['draft', 'in_review', 'changes_requested', 'approved', 'superseded']),
   "docNumber": zod.string(),
   "settings": zod.object({
   "allowancePct": zod.number().describe('Cutting/packing margin over buyer quantity (default 5)'),
-  "pcsPerCarton": zod.number().int().nullable().describe('Overrides the order\'s pieces per carton'),
+  "pcsPerCarton": zod.int().nullable().describe('Overrides the order\'s pieces per carton'),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1561,14 +1564,14 @@ export const SubmitOrderDocumentResponse = zod.object({
   "invoiceRef": zod.string().nullable()
 }),
   "allowancePct": zod.number(),
-  "pcsPerCarton": zod.number().int().nullable(),
+  "pcsPerCarton": zod.int().nullable(),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.array(zod.object({
   "lineId": zod.string(),
   "finish": zod.string(),
   "styleNumber": zod.string(),
-  "lineQty": zod.number().int(),
+  "lineQty": zod.int(),
   "descriptionLines": zod.array(zod.string()),
   "quality": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
@@ -1576,27 +1579,27 @@ export const SubmitOrderDocumentResponse = zod.object({
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int()
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int()
 })),
   "packingRows": zod.array(zod.object({
-  "cartonFrom": zod.number().int(),
-  "cartonTo": zod.number().int(),
+  "cartonFrom": zod.int(),
+  "cartonTo": zod.int(),
   "po": zod.string(),
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actualQty": zod.number().int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
-  "cartons": zod.number().int(),
-  "perCarton": zod.number().int(),
-  "totalPcs": zod.number().int()
+  "actualQty": zod.int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
+  "cartons": zod.int(),
+  "perCarton": zod.int(),
+  "totalPcs": zod.int()
 })),
   "totals": zod.object({
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int(),
-  "cartons": zod.number().int(),
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int(),
+  "cartons": zod.int(),
   "dozens": zod.number()
 })
 })),
@@ -1609,8 +1612,8 @@ export const SubmitOrderDocumentResponse = zod.object({
  * @summary Send a document in review back with a note (approvers only)
  */
 export const RequestOrderDocumentChangesParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "documentId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "documentId": zod.uuid()
 })
 
 export const requestOrderDocumentChangesBodyNoteMax = 1000;
@@ -1632,16 +1635,16 @@ export const requestOrderDocumentChangesResponseDataOneCompanyAddressMax = 300;
 
 
 export const RequestOrderDocumentChangesResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "type": zod.enum(['cutting_program', 'packing_list']),
   "title": zod.string(),
-  "revision": zod.number().int(),
+  "revision": zod.int(),
   "status": zod.enum(['draft', 'in_review', 'changes_requested', 'approved', 'superseded']),
   "docNumber": zod.string(),
   "settings": zod.object({
   "allowancePct": zod.number().describe('Cutting/packing margin over buyer quantity (default 5)'),
-  "pcsPerCarton": zod.number().int().nullable().describe('Overrides the order\'s pieces per carton'),
+  "pcsPerCarton": zod.int().nullable().describe('Overrides the order\'s pieces per carton'),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1685,14 +1688,14 @@ export const RequestOrderDocumentChangesResponse = zod.object({
   "invoiceRef": zod.string().nullable()
 }),
   "allowancePct": zod.number(),
-  "pcsPerCarton": zod.number().int().nullable(),
+  "pcsPerCarton": zod.int().nullable(),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.array(zod.object({
   "lineId": zod.string(),
   "finish": zod.string(),
   "styleNumber": zod.string(),
-  "lineQty": zod.number().int(),
+  "lineQty": zod.int(),
   "descriptionLines": zod.array(zod.string()),
   "quality": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
@@ -1700,27 +1703,27 @@ export const RequestOrderDocumentChangesResponse = zod.object({
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int()
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int()
 })),
   "packingRows": zod.array(zod.object({
-  "cartonFrom": zod.number().int(),
-  "cartonTo": zod.number().int(),
+  "cartonFrom": zod.int(),
+  "cartonTo": zod.int(),
   "po": zod.string(),
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actualQty": zod.number().int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
-  "cartons": zod.number().int(),
-  "perCarton": zod.number().int(),
-  "totalPcs": zod.number().int()
+  "actualQty": zod.int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
+  "cartons": zod.int(),
+  "perCarton": zod.int(),
+  "totalPcs": zod.int()
 })),
   "totals": zod.object({
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int(),
-  "cartons": zod.number().int(),
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int(),
+  "cartons": zod.int(),
   "dozens": zod.number()
 })
 })),
@@ -1734,8 +1737,8 @@ export const RequestOrderDocumentChangesResponse = zod.object({
  * @summary Approve and freeze a document (four-eyes)
  */
 export const ApproveOrderDocumentParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "documentId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "documentId": zod.uuid()
 })
 
 export const approveOrderDocumentBodyNoteMax = 1000;
@@ -1757,16 +1760,16 @@ export const approveOrderDocumentResponseDataOneCompanyAddressMax = 300;
 
 
 export const ApproveOrderDocumentResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "type": zod.enum(['cutting_program', 'packing_list']),
   "title": zod.string(),
-  "revision": zod.number().int(),
+  "revision": zod.int(),
   "status": zod.enum(['draft', 'in_review', 'changes_requested', 'approved', 'superseded']),
   "docNumber": zod.string(),
   "settings": zod.object({
   "allowancePct": zod.number().describe('Cutting/packing margin over buyer quantity (default 5)'),
-  "pcsPerCarton": zod.number().int().nullable().describe('Overrides the order\'s pieces per carton'),
+  "pcsPerCarton": zod.int().nullable().describe('Overrides the order\'s pieces per carton'),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1810,14 +1813,14 @@ export const ApproveOrderDocumentResponse = zod.object({
   "invoiceRef": zod.string().nullable()
 }),
   "allowancePct": zod.number(),
-  "pcsPerCarton": zod.number().int().nullable(),
+  "pcsPerCarton": zod.int().nullable(),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.array(zod.object({
   "lineId": zod.string(),
   "finish": zod.string(),
   "styleNumber": zod.string(),
-  "lineQty": zod.number().int(),
+  "lineQty": zod.int(),
   "descriptionLines": zod.array(zod.string()),
   "quality": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
@@ -1825,27 +1828,27 @@ export const ApproveOrderDocumentResponse = zod.object({
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int()
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int()
 })),
   "packingRows": zod.array(zod.object({
-  "cartonFrom": zod.number().int(),
-  "cartonTo": zod.number().int(),
+  "cartonFrom": zod.int(),
+  "cartonTo": zod.int(),
   "po": zod.string(),
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actualQty": zod.number().int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
-  "cartons": zod.number().int(),
-  "perCarton": zod.number().int(),
-  "totalPcs": zod.number().int()
+  "actualQty": zod.int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
+  "cartons": zod.int(),
+  "perCarton": zod.int(),
+  "totalPcs": zod.int()
 })),
   "totals": zod.object({
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int(),
-  "cartons": zod.number().int(),
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int(),
+  "cartons": zod.int(),
   "dozens": zod.number()
 })
 })),
@@ -1859,8 +1862,8 @@ export const ApproveOrderDocumentResponse = zod.object({
  * @summary Delete a document (moves it to the Bin)
  */
 export const ArchiveOrderDocumentParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "documentId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "documentId": zod.uuid()
 })
 
 export const archiveOrderDocumentBodyReasonMax = 500;
@@ -1879,8 +1882,8 @@ export const ArchiveOrderDocumentResponse = zod.void()
  * @summary Restore a document from the Bin
  */
 export const RestoreOrderDocumentParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "documentId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "documentId": zod.uuid()
 })
 
 export const RestoreOrderDocumentResponse = zod.void()
@@ -1890,8 +1893,8 @@ export const RestoreOrderDocumentResponse = zod.void()
  * @summary Download as Excel or PDF (drafts carry a DRAFT watermark; approved files are the stored originals)
  */
 export const DownloadOrderDocumentFileParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "documentId": zod.coerce.string().uuid(),
+  "orderId": zod.uuid(),
+  "documentId": zod.uuid(),
   "format": zod.enum(['xlsx', 'pdf'])
 })
 
@@ -1912,16 +1915,16 @@ export const listDocumentsAwaitingApprovalResponseDataOneCompanyAddressMax = 300
 
 
 export const ListDocumentsAwaitingApprovalResponseItem = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "type": zod.enum(['cutting_program', 'packing_list']),
   "title": zod.string(),
-  "revision": zod.number().int(),
+  "revision": zod.int(),
   "status": zod.enum(['draft', 'in_review', 'changes_requested', 'approved', 'superseded']),
   "docNumber": zod.string(),
   "settings": zod.object({
   "allowancePct": zod.number().describe('Cutting/packing margin over buyer quantity (default 5)'),
-  "pcsPerCarton": zod.number().int().nullable().describe('Overrides the order\'s pieces per carton'),
+  "pcsPerCarton": zod.int().nullable().describe('Overrides the order\'s pieces per carton'),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1965,14 +1968,14 @@ export const ListDocumentsAwaitingApprovalResponseItem = zod.object({
   "invoiceRef": zod.string().nullable()
 }),
   "allowancePct": zod.number(),
-  "pcsPerCarton": zod.number().int().nullable(),
+  "pcsPerCarton": zod.int().nullable(),
   "previousReference": zod.string().nullable(),
   "remarks": zod.string().nullable(),
   "sections": zod.array(zod.object({
   "lineId": zod.string(),
   "finish": zod.string(),
   "styleNumber": zod.string(),
-  "lineQty": zod.number().int(),
+  "lineQty": zod.int(),
   "descriptionLines": zod.array(zod.string()),
   "quality": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
@@ -1980,27 +1983,27 @@ export const ListDocumentsAwaitingApprovalResponseItem = zod.object({
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int()
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int()
 })),
   "packingRows": zod.array(zod.object({
-  "cartonFrom": zod.number().int(),
-  "cartonTo": zod.number().int(),
+  "cartonFrom": zod.int(),
+  "cartonTo": zod.int(),
   "po": zod.string(),
   "style": zod.string(),
   "colour": zod.string(),
   "size": zod.string(),
-  "actualQty": zod.number().int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
-  "cartons": zod.number().int(),
-  "perCarton": zod.number().int(),
-  "totalPcs": zod.number().int()
+  "actualQty": zod.int().nullable().describe('Buyer quantity on the first row of a size; null on part-carton rows'),
+  "cartons": zod.int(),
+  "perCarton": zod.int(),
+  "totalPcs": zod.int()
 })),
   "totals": zod.object({
-  "actual": zod.number().int(),
-  "plus": zod.number().int(),
-  "total": zod.number().int(),
-  "cartons": zod.number().int(),
+  "actual": zod.int(),
+  "plus": zod.int(),
+  "total": zod.int(),
+  "cartons": zod.int(),
   "dozens": zod.number()
 })
 })),
@@ -2014,7 +2017,7 @@ export const ListDocumentsAwaitingApprovalResponse = zod.array(ListDocumentsAwai
  * @summary Set the order's responsible merchandiser (administrators and deputies)
  */
 export const SetOrderResponsibleParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const SetOrderResponsibleBody = zod.object({
@@ -2084,7 +2087,7 @@ export const SaveCompanyProfileResponse = zod.object({
  * @summary List buyers and their invoice abbreviations
  */
 export const GetBuyersResponseItem = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "abbreviation": zod.string(),
   "emailDomains": zod.array(zod.string())
@@ -2096,55 +2099,55 @@ export const GetBuyersResponse = zod.array(GetBuyersResponseItem)
  * @summary Priced lines, colours and the colour x size grid for an order
  */
 export const GetOrderBreakdownParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const GetOrderBreakdownResponse = zod.object({
-  "orderId": zod.string().uuid(),
+  "orderId": zod.uuid(),
   "currencyCode": zod.string().nullable(),
   "sizeLabels": zod.array(zod.string()).describe('Grid columns in PO order'),
   "lines": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "styleNumber": zod.string(),
   "description": zod.string(),
   "unitPrice": zod.number().nullable(),
-  "quantity": zod.number().int().describe('Quantity stated on the PO line'),
-  "sortOrder": zod.number().int(),
-  "sourceEmailId": zod.string().uuid().nullable(),
+  "quantity": zod.int().describe('Quantity stated on the PO line'),
+  "sortOrder": zod.int(),
+  "sourceEmailId": zod.uuid().nullable(),
   "colourways": zod.array(zod.object({
-  "id": zod.string().uuid(),
-  "lineId": zod.string().uuid().nullable(),
+  "id": zod.uuid(),
+  "lineId": zod.uuid().nullable(),
   "code": zod.string(),
   "name": zod.string(),
   "buyerReference": zod.string().nullable(),
-  "sortOrder": zod.number().int(),
-  "sourceEmailId": zod.string().uuid().nullable(),
+  "sortOrder": zod.int(),
+  "sourceEmailId": zod.uuid().nullable(),
   "sizes": zod.array(zod.object({
   "sizeLabel": zod.string(),
-  "sizeSort": zod.number().int(),
-  "quantity": zod.number().int()
+  "sizeSort": zod.int(),
+  "quantity": zod.int()
 })).describe('Only sizes that have a row; missing sizes mean "not on the PO", not zero.'),
-  "total": zod.number().int()
+  "total": zod.int()
 })),
-  "gridTotal": zod.number().int().describe('Sum of the size grid under this line')
+  "gridTotal": zod.int().describe('Sum of the size grid under this line')
 })),
   "unassignedColourways": zod.array(zod.object({
-  "id": zod.string().uuid(),
-  "lineId": zod.string().uuid().nullable(),
+  "id": zod.uuid(),
+  "lineId": zod.uuid().nullable(),
   "code": zod.string(),
   "name": zod.string(),
   "buyerReference": zod.string().nullable(),
-  "sortOrder": zod.number().int(),
-  "sourceEmailId": zod.string().uuid().nullable(),
+  "sortOrder": zod.int(),
+  "sourceEmailId": zod.uuid().nullable(),
   "sizes": zod.array(zod.object({
   "sizeLabel": zod.string(),
-  "sizeSort": zod.number().int(),
-  "quantity": zod.number().int()
+  "sizeSort": zod.int(),
+  "quantity": zod.int()
 })).describe('Only sizes that have a row; missing sizes mean "not on the PO", not zero.'),
-  "total": zod.number().int()
+  "total": zod.int()
 })).describe('Colours not yet placed under a line'),
-  "gridTotal": zod.number().int(),
-  "orderQuantity": zod.number().int(),
+  "gridTotal": zod.int(),
+  "orderQuantity": zod.int(),
   "quantityMismatch": zod.boolean().describe('True when the grid total differs from the order quantity')
 })
 
@@ -2153,24 +2156,24 @@ export const GetOrderBreakdownResponse = zod.object({
  * @summary Fabrics for an order
  */
 export const GetOrderFabricsParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const GetOrderFabricsResponseItem = zod.object({
-  "id": zod.string().uuid(),
-  "colourwayId": zod.string().uuid().nullable().describe('Null means all colours'),
+  "id": zod.uuid(),
+  "colourwayId": zod.uuid().nullable().describe('Null means all colours'),
   "placement": zod.string(),
   "description": zod.string(),
   "composition": zod.string().nullable(),
   "construction": zod.string().nullable(),
-  "gsm": zod.number().int().nullable(),
+  "gsm": zod.int().nullable(),
   "widthCm": zod.number().nullable(),
   "colour": zod.string().nullable(),
   "supplier": zod.string().nullable(),
   "consumptionPerPiece": zod.number().nullable(),
   "consumptionUnit": zod.string().nullable(),
   "notes": zod.string(),
-  "sourceEmailId": zod.string().uuid().nullable(),
+  "sourceEmailId": zod.uuid().nullable(),
   "updatedAt": zod.coerce.date()
 })
 export const GetOrderFabricsResponse = zod.array(GetOrderFabricsResponseItem)
@@ -2180,14 +2183,14 @@ export const GetOrderFabricsResponse = zod.array(GetOrderFabricsResponseItem)
  * @summary Trims and accessories for an order
  */
 export const GetOrderTrimsParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const GetOrderTrimsResponseItem = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "sourceLabel": zod.string().nullable().describe('The item as named in the source, e.g. hang tag'),
   "required": zod.boolean().describe('False when the source says the item is not required'),
-  "colourwayId": zod.string().uuid().nullable().describe('Null means all colours'),
+  "colourwayId": zod.uuid().nullable().describe('Null means all colours'),
   "sizeLabel": zod.string().nullable(),
   "trimType": zod.enum(['main_label', 'care_label', 'size_label', 'hangtag', 'button', 'zip', 'thread', 'polybag', 'carton', 'other']),
   "description": zod.string(),
@@ -2196,7 +2199,7 @@ export const GetOrderTrimsResponseItem = zod.object({
   "unit": zod.string().nullable(),
   "buyerSupplied": zod.boolean(),
   "notes": zod.string(),
-  "sourceEmailId": zod.string().uuid().nullable(),
+  "sourceEmailId": zod.uuid().nullable(),
   "updatedAt": zod.coerce.date()
 })
 export const GetOrderTrimsResponse = zod.array(GetOrderTrimsResponseItem)
@@ -2206,11 +2209,11 @@ export const GetOrderTrimsResponse = zod.array(GetOrderTrimsResponseItem)
  * @summary Emails linked to an order, newest first, with attachment metadata
  */
 export const GetOrderEmailsParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const GetOrderEmailsResponseItem = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "subject": zod.string(),
   "fromAddress": zod.string(),
   "fromName": zod.string().nullable(),
@@ -2223,13 +2226,13 @@ export const GetOrderEmailsResponseItem = zod.object({
   "matchReason": zod.string().nullable(),
   "matchedAt": zod.coerce.date(),
   "attachments": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "filename": zod.string(),
   "contentType": zod.string(),
-  "sizeBytes": zod.number().int(),
+  "sizeBytes": zod.int(),
   "isInline": zod.boolean(),
   "extractStatus": zod.enum(['pending', 'extracted', 'failed', 'not_applicable']),
-  "orderFileId": zod.string().uuid().nullable().describe('Set when the attachment was promoted into the order\'s files')
+  "orderFileId": zod.uuid().nullable().describe('Set when the attachment was promoted into the order\'s files')
 }))
 })
 export const GetOrderEmailsResponse = zod.array(GetOrderEmailsResponseItem)
@@ -2240,7 +2243,7 @@ export const GetOrderEmailsResponse = zod.array(GetOrderEmailsResponseItem)
  * @summary Add an email to an order by uploading it (.eml)
  */
 export const UploadOrderEmailParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const UploadOrderEmailBody = zod.object({
@@ -2249,30 +2252,30 @@ export const UploadOrderEmailBody = zod.object({
 })
 
 export const UploadOrderEmailResponse = zod.object({
-  "emailId": zod.string().uuid(),
+  "emailId": zod.uuid(),
   "warnings": zod.array(zod.string()),
   "rebuild": zod.object({
-  "orderId": zod.string().uuid(),
+  "orderId": zod.uuid(),
   "emails": zod.array(zod.object({
-  "emailId": zod.string().uuid(),
+  "emailId": zod.uuid(),
   "subject": zod.string(),
   "previousDate": zod.coerce.date().nullable(),
   "originalDate": zod.coerce.date().nullable(),
   "attachments": zod.array(zod.object({
   "filename": zod.string(),
   "kind": zod.string(),
-  "changes": zod.number().int(),
+  "changes": zod.int(),
   "warnings": zod.array(zod.string()),
   "skipped": zod.string().nullable()
 }))
 }))
 }).and(zod.object({
   "cleared": zod.object({
-  "sizes": zod.number().int(),
-  "trims": zod.number().int(),
-  "fabrics": zod.number().int(),
-  "colours": zod.number().int(),
-  "lines": zod.number().int(),
+  "sizes": zod.int(),
+  "trims": zod.int(),
+  "fabrics": zod.int(),
+  "colours": zod.int(),
+  "lines": zod.int(),
   "header": zod.boolean().describe('The order header had come from a removed email')
 }).describe('What was cleared because it came only from emails no longer on the order')
 }))
@@ -2284,8 +2287,8 @@ export const UploadOrderEmailResponse = zod.object({
  * @summary Remove an email from an order (moves it to the Bin) and rebuild the order
  */
 export const ArchiveOrderEmailParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "emailId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "emailId": zod.uuid()
 })
 
 export const archiveOrderEmailBodyReasonMax = 500;
@@ -2297,27 +2300,27 @@ export const ArchiveOrderEmailBody = zod.object({
 })
 
 export const ArchiveOrderEmailResponse = zod.object({
-  "orderId": zod.string().uuid(),
+  "orderId": zod.uuid(),
   "emails": zod.array(zod.object({
-  "emailId": zod.string().uuid(),
+  "emailId": zod.uuid(),
   "subject": zod.string(),
   "previousDate": zod.coerce.date().nullable(),
   "originalDate": zod.coerce.date().nullable(),
   "attachments": zod.array(zod.object({
   "filename": zod.string(),
   "kind": zod.string(),
-  "changes": zod.number().int(),
+  "changes": zod.int(),
   "warnings": zod.array(zod.string()),
   "skipped": zod.string().nullable()
 }))
 }))
 }).and(zod.object({
   "cleared": zod.object({
-  "sizes": zod.number().int(),
-  "trims": zod.number().int(),
-  "fabrics": zod.number().int(),
-  "colours": zod.number().int(),
-  "lines": zod.number().int(),
+  "sizes": zod.int(),
+  "trims": zod.int(),
+  "fabrics": zod.int(),
+  "colours": zod.int(),
+  "lines": zod.int(),
   "header": zod.boolean().describe('The order header had come from a removed email')
 }).describe('What was cleared because it came only from emails no longer on the order')
 }))
@@ -2327,32 +2330,32 @@ export const ArchiveOrderEmailResponse = zod.object({
  * @summary Put a removed email back on the order (or confirm a needs-review one) and rebuild the order
  */
 export const RestoreOrderEmailParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "emailId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "emailId": zod.uuid()
 })
 
 export const RestoreOrderEmailResponse = zod.object({
-  "orderId": zod.string().uuid(),
+  "orderId": zod.uuid(),
   "emails": zod.array(zod.object({
-  "emailId": zod.string().uuid(),
+  "emailId": zod.uuid(),
   "subject": zod.string(),
   "previousDate": zod.coerce.date().nullable(),
   "originalDate": zod.coerce.date().nullable(),
   "attachments": zod.array(zod.object({
   "filename": zod.string(),
   "kind": zod.string(),
-  "changes": zod.number().int(),
+  "changes": zod.int(),
   "warnings": zod.array(zod.string()),
   "skipped": zod.string().nullable()
 }))
 }))
 }).and(zod.object({
   "cleared": zod.object({
-  "sizes": zod.number().int(),
-  "trims": zod.number().int(),
-  "fabrics": zod.number().int(),
-  "colours": zod.number().int(),
-  "lines": zod.number().int(),
+  "sizes": zod.int(),
+  "trims": zod.int(),
+  "fabrics": zod.int(),
+  "colours": zod.int(),
+  "lines": zod.int(),
   "header": zod.boolean().describe('The order header had come from a removed email')
 }).describe('What was cleared because it came only from emails no longer on the order')
 }))
@@ -2362,12 +2365,12 @@ export const RestoreOrderEmailResponse = zod.object({
  * @summary One linked email with its plain-text body
  */
 export const GetOrderEmailParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "emailId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "emailId": zod.uuid()
 })
 
 export const GetOrderEmailResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "subject": zod.string(),
   "fromAddress": zod.string(),
   "fromName": zod.string().nullable(),
@@ -2380,13 +2383,13 @@ export const GetOrderEmailResponse = zod.object({
   "matchReason": zod.string().nullable(),
   "matchedAt": zod.coerce.date(),
   "attachments": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "filename": zod.string(),
   "contentType": zod.string(),
-  "sizeBytes": zod.number().int(),
+  "sizeBytes": zod.int(),
   "isInline": zod.boolean(),
   "extractStatus": zod.enum(['pending', 'extracted', 'failed', 'not_applicable']),
-  "orderFileId": zod.string().uuid().nullable().describe('Set when the attachment was promoted into the order\'s files')
+  "orderFileId": zod.uuid().nullable().describe('Set when the attachment was promoted into the order\'s files')
 }))
 }).and(zod.object({
   "toAddresses": zod.array(zod.string()),
@@ -2400,8 +2403,8 @@ export const GetOrderEmailResponse = zod.object({
  * @summary Confirm or ignore an email link, or correct its category
  */
 export const UpdateOrderEmailParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "emailId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "emailId": zod.uuid()
 })
 
 export const UpdateOrderEmailBody = zod.object({
@@ -2410,7 +2413,7 @@ export const UpdateOrderEmailBody = zod.object({
 })
 
 export const UpdateOrderEmailResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "subject": zod.string(),
   "fromAddress": zod.string(),
   "fromName": zod.string().nullable(),
@@ -2423,13 +2426,13 @@ export const UpdateOrderEmailResponse = zod.object({
   "matchReason": zod.string().nullable(),
   "matchedAt": zod.coerce.date(),
   "attachments": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "filename": zod.string(),
   "contentType": zod.string(),
-  "sizeBytes": zod.number().int(),
+  "sizeBytes": zod.int(),
   "isInline": zod.boolean(),
   "extractStatus": zod.enum(['pending', 'extracted', 'failed', 'not_applicable']),
-  "orderFileId": zod.string().uuid().nullable().describe('Set when the attachment was promoted into the order\'s files')
+  "orderFileId": zod.uuid().nullable().describe('Set when the attachment was promoted into the order\'s files')
 }))
 })
 
@@ -2438,9 +2441,9 @@ export const UpdateOrderEmailResponse = zod.object({
  * @summary Download an attachment of a linked email
  */
 export const DownloadOrderEmailAttachmentParams = zod.object({
-  "orderId": zod.coerce.string().uuid(),
-  "emailId": zod.coerce.string().uuid(),
-  "attachmentId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "emailId": zod.uuid(),
+  "attachmentId": zod.uuid()
 })
 
 export const DownloadOrderEmailAttachmentResponse = zod.unknown()
@@ -2450,9 +2453,9 @@ export const DownloadOrderEmailAttachmentResponse = zod.unknown()
  * @summary Current BK invoice counter (admins only)
  */
 export const GetInvoiceCounterResponse = zod.object({
-  "lastNumber": zod.number().int(),
-  "nextNumber": zod.number().int(),
-  "highestUsed": zod.number().int().nullable().describe('Highest invoice number on any order')
+  "lastNumber": zod.int(),
+  "nextNumber": zod.int(),
+  "highestUsed": zod.int().nullable().describe('Highest invoice number on any order')
 })
 
 
@@ -2467,14 +2470,14 @@ export const setInvoiceCounterBodyReasonMax = 500;
 
 
 export const SetInvoiceCounterBody = zod.object({
-  "lastNumber": zod.number().int().min(1),
+  "lastNumber": zod.int().min(1),
   "reason": zod.string().min(setInvoiceCounterBodyReasonMin).max(setInvoiceCounterBodyReasonMax)
 })
 
 export const SetInvoiceCounterResponse = zod.object({
-  "lastNumber": zod.number().int(),
-  "nextNumber": zod.number().int(),
-  "highestUsed": zod.number().int().nullable().describe('Highest invoice number on any order')
+  "lastNumber": zod.int(),
+  "nextNumber": zod.int(),
+  "highestUsed": zod.int().nullable().describe('Highest invoice number on any order')
 })
 
 
@@ -2483,7 +2486,7 @@ export const SetInvoiceCounterResponse = zod.object({
  * @summary Overwrite one order's BK invoice number (admins only)
  */
 export const SetOrderInvoiceNumberParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 
@@ -2493,16 +2496,16 @@ export const setOrderInvoiceNumberBodyReasonMax = 500;
 
 
 export const SetOrderInvoiceNumberBody = zod.object({
-  "invoiceNumber": zod.number().int().min(1),
+  "invoiceNumber": zod.int().min(1),
   "reason": zod.string().min(setOrderInvoiceNumberBodyReasonMin).max(setOrderInvoiceNumberBodyReasonMax)
 })
 
 export const SetOrderInvoiceNumberResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "reference": zod.string(),
   "buyer": zod.string(),
-  "buyerId": zod.string().uuid().nullable(),
-  "invoiceNumber": zod.number().int().nullable().describe('BK invoice number, e.g. 4040'),
+  "buyerId": zod.uuid().nullable(),
+  "invoiceNumber": zod.int().nullable().describe('BK invoice number, e.g. 4040'),
   "invoiceRef": zod.string().nullable().describe('BK invoice reference, e.g. 4040/BK-SAS/2026'),
   "poReceivedAt": zod.coerce.date().nullable(),
   "poIssueDate": zod.coerce.date().nullable(),
@@ -2513,7 +2516,7 @@ export const SetOrderInvoiceNumberResponse = zod.object({
   "countryOfOrigin": zod.string().nullable(),
   "overShipTolerancePct": zod.number().nullable().describe('e.g. 3 for 3% over PO quantity allowed'),
   "responsibleUserId": zod.string().nullish().describe('Merchandiser responsible for the order (may approve its documents)'),
-  "pcsPerCarton": zod.number().int().nullish().describe('Pieces per export carton (from the PO packing method'),
+  "pcsPerCarton": zod.int().nullish().describe('Pieces per export carton (from the PO packing method'),
   "garmentDescription": zod.string().nullish().describe('Garment description used on documents'),
   "agencyName": zod.string().nullable(),
   "previousOrderReference": zod.string().nullable(),
@@ -2522,7 +2525,7 @@ export const SetOrderInvoiceNumberResponse = zod.object({
   "poNumber": zod.string().nullish(),
   "style": zod.string(),
   "description": zod.string().nullish(),
-  "quantity": zod.number().int(),
+  "quantity": zod.int(),
   "deliveryDate": zod.coerce.date(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
@@ -2539,8 +2542,8 @@ export const SetOrderInvoiceNumberResponse = zod.object({
  */
 export const ListBinResponseItem = zod.object({
   "kind": zod.enum(['order', 'file', 'email', 'document']),
-  "id": zod.string().uuid().describe('The order, file, email or document id'),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid().describe('The order, file, email or document id'),
+  "orderId": zod.uuid(),
   "orderRef": zod.string().describe('BK invoice reference, or the order reference'),
   "poNumber": zod.string().nullable(),
   "title": zod.string(),
@@ -2560,8 +2563,8 @@ export const ListBinResponse = zod.array(ListBinResponseItem)
  */
 export const PurgeBinItemParams = zod.object({
   "kind": zod.enum(['order', 'file', 'email', 'document']),
-  "orderId": zod.coerce.string().uuid(),
-  "itemId": zod.coerce.string().uuid()
+  "orderId": zod.uuid(),
+  "itemId": zod.uuid()
 })
 
 export const PurgeBinItemResponse = zod.void()
@@ -2735,20 +2738,20 @@ export const TransferAdminResponse = zod.object({
  * @summary Re-apply an order's stored emails in their original date order (admins only)
  */
 export const ReapplyOrderEmailsParams = zod.object({
-  "orderId": zod.coerce.string().uuid()
+  "orderId": zod.uuid()
 })
 
 export const ReapplyOrderEmailsResponse = zod.object({
-  "orderId": zod.string().uuid(),
+  "orderId": zod.uuid(),
   "emails": zod.array(zod.object({
-  "emailId": zod.string().uuid(),
+  "emailId": zod.uuid(),
   "subject": zod.string(),
   "previousDate": zod.coerce.date().nullable(),
   "originalDate": zod.coerce.date().nullable(),
   "attachments": zod.array(zod.object({
   "filename": zod.string(),
   "kind": zod.string(),
-  "changes": zod.number().int(),
+  "changes": zod.int(),
   "warnings": zod.array(zod.string()),
   "skipped": zod.string().nullable()
 }))
@@ -2765,7 +2768,7 @@ export const ReapplyOrderEmailsResponse = zod.object({
 
 export const RunEmailIntakeBody = zod.object({
   "dryRun": zod.boolean().describe('True to see what would happen without writing anything'),
-  "rescanFromUid": zod.number().int().min(1).optional().describe('Re-read from this mailbox UID instead of where the last run stopped')
+  "rescanFromUid": zod.int().min(1).optional().describe('Re-read from this mailbox UID instead of where the last run stopped')
 })
 
 export const RunEmailIntakeResponse = zod.object({
@@ -2774,16 +2777,16 @@ export const RunEmailIntakeResponse = zod.object({
   "folder": zod.string(),
   "poScope": zod.string().describe('"all" (every PO), or the allow-listed POs'),
   "startDate": zod.coerce.date().nullable().describe('Mail that reached the mailbox before this is skipped'),
-  "beforeStartDate": zod.number().int().describe('Messages before the start date (not downloaded)'),
-  "fromUid": zod.number().int(),
-  "scanned": zod.number().int(),
-  "candidates": zod.number().int(),
-  "stored": zod.number().int(),
-  "duplicates": zod.number().int(),
-  "skipped": zod.number().int().describe('Messages not about an allow-listed PO; never downloaded or stored'),
+  "beforeStartDate": zod.int().describe('Messages before the start date (not downloaded)'),
+  "fromUid": zod.int(),
+  "scanned": zod.int(),
+  "candidates": zod.int(),
+  "stored": zod.int(),
+  "duplicates": zod.int(),
+  "skipped": zod.int().describe('Messages not about an allow-listed PO; never downloaded or stored'),
   "ordersCreated": zod.array(zod.string()),
   "emails": zod.array(zod.object({
-  "uid": zod.number().int(),
+  "uid": zod.int(),
   "subject": zod.string(),
   "date": zod.coerce.date().nullable(),
   "outcome": zod.enum(['stored', 'would_store', 'duplicate', 'not_matched', 'error']),
@@ -2797,7 +2800,7 @@ export const RunEmailIntakeResponse = zod.object({
   "attachments": zod.array(zod.object({
   "filename": zod.string(),
   "kind": zod.string().describe('po_sheet, trims_sheet, spreadsheet, other or note'),
-  "changes": zod.number().int(),
+  "changes": zod.int(),
   "warnings": zod.array(zod.string()),
   "skipped": zod.string().nullable()
 })),
@@ -2816,8 +2819,8 @@ export const GetWorkItemsQueryParams = zod.object({
 })
 
 export const GetWorkItemsResponseItem = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "orderReference": zod.string(),
   "title": zod.string(),
   "department": zod.enum(['merchandising', 'fabrication', 'sampling', 'accessories', 'greige_warehouse', 'dyed_warehouse', 'cutting', 'embellishment', 'stitching', 'washing', 'finishing', 'packing', 'export', 'accounts', 'admin']),
@@ -2834,7 +2837,7 @@ export const GetWorkItemsResponse = zod.array(GetWorkItemsResponseItem)
  * @summary Update a work item
  */
 export const UpdateWorkItemParams = zod.object({
-  "workItemId": zod.coerce.string().uuid()
+  "workItemId": zod.uuid()
 })
 
 export const UpdateWorkItemBody = zod.object({
@@ -2845,8 +2848,8 @@ export const UpdateWorkItemBody = zod.object({
 })
 
 export const UpdateWorkItemResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid(),
   "orderReference": zod.string(),
   "title": zod.string(),
   "department": zod.enum(['merchandising', 'fabrication', 'sampling', 'accessories', 'greige_warehouse', 'dyed_warehouse', 'cutting', 'embellishment', 'stitching', 'washing', 'finishing', 'packing', 'export', 'accounts', 'admin']),
@@ -2862,8 +2865,8 @@ export const UpdateWorkItemResponse = zod.object({
  * @summary List received material lots
  */
 export const GetMaterialsResponseItem = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid().nullish(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid().nullish(),
   "orderReference": zod.string().nullish(),
   "material": zod.string(),
   "type": zod.enum(['yarn', 'greige_fabric', 'dyed_fabric', 'trims']),
@@ -2889,7 +2892,7 @@ export const createMaterialLotBodyQuantityExclusiveMin = 0;
 
 
 export const CreateMaterialLotBody = zod.object({
-  "orderId": zod.string().uuid().nullish(),
+  "orderId": zod.uuid().nullish(),
   "material": zod.string().min(1),
   "type": zod.enum(['yarn', 'greige_fabric', 'dyed_fabric', 'trims']),
   "supplier": zod.string().min(1),
@@ -2900,8 +2903,8 @@ export const CreateMaterialLotBody = zod.object({
 })
 
 export const CreateMaterialLotResponse = zod.object({
-  "id": zod.string().uuid(),
-  "orderId": zod.string().uuid().nullish(),
+  "id": zod.uuid(),
+  "orderId": zod.uuid().nullish(),
   "orderReference": zod.string().nullish(),
   "material": zod.string(),
   "type": zod.enum(['yarn', 'greige_fabric', 'dyed_fabric', 'trims']),
@@ -2918,12 +2921,12 @@ export const CreateMaterialLotResponse = zod.object({
  * @summary List material inspections
  */
 export const GetInspectionsResponseItem = zod.object({
-  "id": zod.string().uuid(),
-  "materialId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "materialId": zod.uuid(),
   "lotReference": zod.string(),
   "inspectionType": zod.enum(['greige', 'dyed', 'trims']),
   "result": zod.enum(['accepted', 'hold', 'rejected']),
-  "defectCount": zod.number().int(),
+  "defectCount": zod.int(),
   "notes": zod.string(),
   "inspectedAt": zod.coerce.date()
 })
@@ -2938,20 +2941,20 @@ export const createInspectionBodyDefectCountMin = 0;
 
 
 export const CreateInspectionBody = zod.object({
-  "materialId": zod.string().uuid(),
+  "materialId": zod.uuid(),
   "inspectionType": zod.enum(['greige', 'dyed', 'trims']),
   "result": zod.enum(['accepted', 'hold', 'rejected']),
-  "defectCount": zod.number().int().min(createInspectionBodyDefectCountMin),
+  "defectCount": zod.int().min(createInspectionBodyDefectCountMin),
   "notes": zod.string().optional()
 })
 
 export const CreateInspectionResponse = zod.object({
-  "id": zod.string().uuid(),
-  "materialId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "materialId": zod.uuid(),
   "lotReference": zod.string(),
   "inspectionType": zod.enum(['greige', 'dyed', 'trims']),
   "result": zod.enum(['accepted', 'hold', 'rejected']),
-  "defectCount": zod.number().int(),
+  "defectCount": zod.int(),
   "notes": zod.string(),
   "inspectedAt": zod.coerce.date()
 })

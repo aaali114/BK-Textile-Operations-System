@@ -44,7 +44,7 @@ const OPEN = ["draft", "in_review", "changes_requested"];
 const MAX_EMAIL_BYTES = 25 * 1024 * 1024;
 
 const who = (a: Access) => a.name || a.email || a.userId;
-export const isAdministrator = (a: Access) => a.status === "active" && a.role === "admin";
+export const isAdministrator = (a: Access) => a.status === "active" && a.role === "admin" && !a.mfaRequired;
 const cleanReason = (reason: unknown): string | null => (typeof reason === "string" && reason.trim() ? reason.trim().slice(0, 500) : null);
 const orderLabel = (o: { invoiceRef: string | null; reference: string }) => o.invoiceRef ?? o.reference;
 const DOC_TITLE: Record<string, string> = { cutting_program: "Cutting program", packing_list: "Packing list" };

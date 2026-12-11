@@ -50,6 +50,9 @@ router.get("/me", (_req, res): void => {
       canManageUsers: a.canManageUsers,
       areas: a.areas,
       permissions: [...a.permissions].sort(),
+      emailAllowed: a.emailAllowed,
+      mfaRequired: a.mfaRequired,
+      secondFactorVerified: a.secondFactorVerified,
     }),
   );
 });

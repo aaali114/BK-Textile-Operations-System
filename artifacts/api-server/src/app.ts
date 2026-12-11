@@ -5,6 +5,7 @@ import { clerkMiddleware } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { corsOptions, originGuard, rateLimits, safeErrorHandler, securityHeaders, sensitiveLimits } from "./lib/security";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -33,7 +34,11 @@ app.use(
   }),
 );
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
-app.use(cors({ credentials: true, origin: true }));
+// Security (see lib/security.ts): headers on every response; cross-origin access only for
+// listed addresses; changes must come from the app's own address (cross-site protection).
+app.use(securityHeaders());
+app.use(cors(corsOptions()));
+app.use("/api", originGuard());
 // The email upload route parses its own (larger) body; everything else keeps the 100 KB default.
 const jsonBody = express.json();
 app.use((req, res, next) => (req.method === "POST" && /^\/api\/orders\/[^/]+\/emails\/?$/.test(req.path) ? next() : jsonBody(req, res, next)));
@@ -47,6 +52,10 @@ app.use(
   })),
 );
 
+// Request limits per user (needs the Clerk session above), stricter for uploads, mailbox runs and admin changes.
+app.use("/api", rateLimits.general, sensitiveLimits());
 app.use("/api", router);
+// Plain error messages for people; details only in the server log.
+app.use(safeErrorHandler);
 
 export default app;

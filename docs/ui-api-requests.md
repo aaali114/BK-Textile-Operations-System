@@ -429,3 +429,31 @@ characters) in the same dialog.
      progress…").
    Items inside a deleted order are not listed separately; restoring the
    order brings them back with it.
+
+## Brief: security messages (API 0.11.0)
+
+Frontend only (`artifacts/bk-textile`). The backend now refuses some requests
+with a `code` in the JSON error. Show these clearly instead of a generic error:
+
+1. **Two-step verification required** — `GET /api/me` returns
+   `mfaRequired: true` (and other requests return 403 with
+   `code: "mfa_required"`). Show a full-page message for that administrator or
+   deputy: "Two-step verification is required for administrators and deputies.
+   Turn it on in your account, then sign out and sign in again." with a button
+   that opens the Clerk account/security settings (`useClerk().openUserProfile()`)
+   and a "Sign out" button. Do not show the normal navigation.
+2. **Staff email only** — `GET /api/me` returns `emailAllowed: false` (403
+   `code: "email_not_allowed"` elsewhere). Show: "Only BK Textile staff email
+   addresses can use this system. Sign in with your company email." with a
+   "Sign out" button.
+3. **Users & access list:** a user whose status is `disabled` because their
+   email is not a staff address: the Approve action returns 409 with a message;
+   show that message as given (it explains the exceptions setting).
+4. **Too many requests** — any 429 with `code: "rate_limited"`: show the API's
+   message ("Too many … Please wait a few minutes and try again.") as a
+   non-blocking notice; do not retry automatically in a loop.
+5. **Cross-site blocked** — 403 `code: "cross_site_blocked"` should never
+   happen in normal use; show the message as given.
+6. Users & access, administrators/deputies: show each person's
+   **two-step verification** state only if the API provides it later; no
+   change needed now.

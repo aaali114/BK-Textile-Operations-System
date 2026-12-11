@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.10.1
+  version: 0.11.0
   description: B.K. Textile operations API
 servers:
   - url: /api
@@ -1733,6 +1733,9 @@ components:
         permissions:
           type: array
           items: { $ref: "#/components/schemas/Permission" }
+        emailAllowed: { type: boolean, description: "The sign-in email is a staff address (or a listed exception). False: the account cannot be approved." }
+        mfaRequired: { type: boolean, description: "Administrator or deputy who must turn on two-step verification and sign in again; until then they have no access." }
+        secondFactorVerified: { type: ["boolean", "null"], description: "This session passed two-step verification (null when unknown)" }
     UserStatus:
       type: string
       description: pending = signed in, waiting for approval (no access); disabled = access removed

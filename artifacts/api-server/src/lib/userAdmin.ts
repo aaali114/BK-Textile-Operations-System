@@ -1,6 +1,6 @@
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { activityTable, db, userAreaAccessTable, userPermissionsTable, usersTable } from "@workspace/db";
-import { accessOf, AREAS, PERMISSIONS, type Access, type Area, type Level, type Permission } from "./access";
+import { accessOf, AREAS, emailAllowed, PERMISSIONS, type Access, type Area, type Level, type Permission } from "./access";
 
 export class UserAdminError extends Error {
   constructor(
@@ -88,6 +88,9 @@ export async function updateUserAccess(actor: Access, targetId: string, input: A
 
   await db.transaction(async (tx) => {
     const set: Partial<typeof usersTable.$inferInsert> = {};
+    if (input.status === "active" && !emailAllowed(target.email)) {
+      throw new UserAdminError(409, `Only staff email addresses can be approved (${target.email ?? "no email"}). To allow this one person, add their address to STAFF_EMAIL_EXCEPTIONS in Replit Secrets.`);
+    }
     if (input.status && input.status !== target.status) {
       set.status = input.status;
       if (input.status === "active" && !target.approvedAt) {

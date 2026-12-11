@@ -21,7 +21,32 @@ export type Access = {
   permissions: Set<Permission>;
   /** Active administrator or deputy: approves users and grants access. */
   canManageUsers: boolean;
+  /** The sign-in email is a staff address (STAFF_EMAIL_DOMAINS) or a listed exception. */
+  emailAllowed: boolean;
+  /** An administrator/deputy who must finish two-step verification first; until then they have no access. */
+  mfaRequired: boolean;
+  /** Whether this session passed a second factor (null when unknown). */
+  secondFactorVerified: boolean | null;
 };
+
+/**
+ * Staff email gate. STAFF_EMAIL_DOMAINS (e.g. "bktextile.com") lists the
+ * company domains; STAFF_EMAIL_EXCEPTIONS lists individual addresses allowed
+ * anyway. Unset = no gate. Applies to accounts that are not yet approved:
+ * they cannot be approved and are shown as disabled. Approved accounts are
+ * not changed by it.
+ */
+export function emailAllowed(email: string | null, env = process.env): boolean {
+  const domains = (env.STAFF_EMAIL_DOMAINS ?? "").split(",").map((d) => d.trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
+  if (!domains.length) return true;
+  if (!email) return false;
+  const e = email.trim().toLowerCase();
+  const exceptions = (env.STAFF_EMAIL_EXCEPTIONS ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return exceptions.includes(e) || domains.some((d) => e.endsWith(`@${d}`));
+}
+
+/** REQUIRE_ADMIN_MFA=true: administrators and deputies must sign in with two-step verification. */
+export const adminMfaRequired = (env = process.env) => /^(1|true|yes|on)$/i.test(env.REQUIRE_ADMIN_MFA ?? "");
 
 type Requirement =
   | { public: true }
@@ -111,7 +136,7 @@ export function allows(a: Access, need: Requirement): boolean {
   if ("public" in need || "anyStatus" in need) return true;
   if (a.status !== "active") return false;
   if ("manageUsers" in need) return a.canManageUsers;
-  if ("administrator" in need) return a.role === "admin";
+  if ("administrator" in need) return a.role === "admin" && !a.mfaRequired;
   if ("area" in need) return hasArea(a, need.area, need.level) && (!need.permission || hasPermission(a, need.permission));
   return hasPermission(a, need.permission);
 }
@@ -175,16 +200,22 @@ export async function accessOf(user: typeof usersTable.$inferSelect): Promise<Ac
     for (const r of rows) if ((AREAS as readonly string[]).includes(r.area)) areas[r.area as Area] = r.level as Level;
     for (const p of perms) if ((PERMISSIONS as readonly string[]).includes(p.permission)) permissions.add(p.permission as Permission);
   }
+  const allowedEmail = emailAllowed(user.email);
+  // Not yet approved and not a staff address: shown as disabled and cannot be approved.
+  const status = user.status !== "active" && !allowedEmail ? "disabled" : (user.status as Access["status"]);
   return {
     userId: user.id,
     email: user.email,
     name: user.name,
-    status: user.status as Access["status"],
+    status,
     role: user.role as Access["role"],
     department: user.department,
     areas,
     permissions,
     canManageUsers: managers,
+    emailAllowed: allowedEmail,
+    mfaRequired: false,
+    secondFactorVerified: null,
   };
 }
 
@@ -197,8 +228,27 @@ export function accessFrom(res: Response): Access | undefined {
 }
 
 /** The API's gatekeeper: signed in, recorded, approved, and allowed by RULES. */
-export function accessGuard(opts: { getUserId?: (req: Request) => string | null; lookup?: ProfileLookup } = {}) {
+/** Second factor from Clerk's session token ("fva": minutes since each factor; -1 = not done). Null when unknown. */
+function sessionSecondFactor(req: Request): boolean | null {
+  try {
+    const fva = getAuth(req).factorVerificationAge;
+    return fva ? fva[1] >= 0 : null;
+  } catch {
+    return null;
+  }
+}
+
+/** An administrator or deputy without two-step verification gets no access until they finish it. */
+export function applyMfaRule(a: Access, secondFactor: boolean | null, required = adminMfaRequired()): Access {
+  const withFlag = { ...a, secondFactorVerified: secondFactor };
+  if (!required || a.status !== "active" || (a.role !== "admin" && a.role !== "deputy") || secondFactor === true) return withFlag;
+  const none = Object.fromEntries(AREAS.map((x) => [x, "none"])) as Record<Area, Level>;
+  return { ...withFlag, areas: none, permissions: new Set(), canManageUsers: false, mfaRequired: true };
+}
+
+export function accessGuard(opts: { getUserId?: (req: Request) => string | null; lookup?: ProfileLookup; getSecondFactor?: (req: Request) => boolean | null } = {}) {
   const getUserId = opts.getUserId ?? ((req: Request) => getAuth(req).userId ?? null);
+  const getSecondFactor = opts.getSecondFactor ?? sessionSecondFactor;
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const need = ruleFor(req.method, req.path);
     if (!need) {
@@ -212,10 +262,12 @@ export function accessGuard(opts: { getUserId?: (req: Request) => string | null;
       return;
     }
     try {
-      const access = await loadAccess(userId, opts.lookup);
+      const access = applyMfaRule(await loadAccess(userId, opts.lookup), getSecondFactor(req));
       res.locals.access = access;
       if (allows(access, need)) return next();
-      if (access.status === "pending") res.status(403).json({ error: "Your account is waiting for administrator approval.", code: "pending_approval" });
+      if (access.mfaRequired) res.status(403).json({ error: "Administrators and deputies must use two-step verification. Turn it on in your account settings, then sign out and sign in again.", code: "mfa_required" });
+      else if (access.status === "disabled" && !access.emailAllowed) res.status(403).json({ error: "Only BK Textile staff email addresses can use this system. Sign in with your company email.", code: "email_not_allowed" });
+      else if (access.status === "pending") res.status(403).json({ error: "Your account is waiting for administrator approval.", code: "pending_approval" });
       else if (access.status === "disabled") res.status(403).json({ error: "Your account has been disabled. Contact the administrator.", code: "disabled" });
       else res.status(403).json({ error: "You do not have access to this. Ask the administrator.", code: "forbidden" });
     } catch (err) {
