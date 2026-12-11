@@ -130,6 +130,23 @@ The business coordinates merchandising, sampling, outsourced yarn/knitting/dyein
 
 - Backend changes arrive as GitHub pull requests for the user to review; Replit stays frontend-only.
 
+## Security settings (API server)
+
+Code: `artifacts/api-server/src/lib/security.ts` (headers, origins, rate limits, error replies) and `lib/access.ts` (email gate, two-step rule). Settings are Replit Secrets / environment variables:
+
+| Setting | Value | Effect |
+| --- | --- | --- |
+| `STAFF_EMAIL_DOMAINS` | `bktextile.com` | Accounts not yet approved must use this domain; others show as disabled and cannot be approved. Approved accounts are untouched. Unset = no gate. |
+| `STAFF_EMAIL_EXCEPTIONS` | comma-separated addresses | Individual non-company addresses that may still be approved. |
+| `REQUIRE_ADMIN_MFA` | `true` | Administrators and deputies get no access (code `mfa_required`) until their session used two-step verification (Clerk `fva` claim). Turn on only after two-step is enabled in the Auth pane and each admin/deputy has set it up. |
+| `ALLOWED_ORIGINS` | e.g. `https://app.bktextile.com` | Extra web addresses allowed to call the API cross-origin. Not needed when the screens and API share one address (they do); Replit's own domains are added automatically. |
+
+- **Cross-site protection:** any request that changes data (POST/PUT/PATCH/DELETE) must come from the app's own address or a listed origin (checked from `Origin`/`Referer`), else 403 `cross_site_blocked`. CORS gives cross-origin access only to listed origins.
+- **Headers** on every API response: nosniff, no framing, HSTS, no referrer, deny-all CSP. The web app itself is served by Replit as static files; its page headers are set by Replit.
+- **Rate limits** (per signed-in user, else per address; in memory, reset on restart): 1000 requests / 5 min overall; uploads 60 / 15 min; mailbox runs and re-apply 20 / 15 min; approvals, purges, user and invoice changes 60 / 15 min. Over the limit: 429 `rate_limited`.
+- **Errors:** unexpected errors reply with a plain message; details only in the server log. Unreadable requests get 400, oversized 413.
+- **Dependencies:** `pnpm audit --prod` before each release; `.github/dependabot.yml` proposes security updates weekly (review like any PR). Transitive fixes are pinned under `overrides` in `pnpm-workspace.yaml`. Zod is on v4 (Orval `zod.version: 4` in `lib/api-spec/orval.config.ts`; change both together). Known and accepted: `glob` (moderate) inside exceljs → archiver; only matters with `ignore` patterns, which we never pass.
+
 ## Gotchas
 
 - `pdfkit` and `exceljs` are bundled as externals (they read their own font/template files at runtime) and are direct dependencies of `@workspace/api-server`.

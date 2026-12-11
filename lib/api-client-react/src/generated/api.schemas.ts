@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.10.1
+ * OpenAPI spec version: 0.11.0
  */
 export interface HealthStatus {
   status: string;
@@ -881,6 +881,15 @@ export interface CurrentUser {
   canManageUsers: boolean;
   areas: AreaAccess;
   permissions: Permission[];
+  /** The sign-in email is a staff address (or a listed exception). False: the account cannot be approved. */
+  emailAllowed?: boolean;
+  /** Administrator or deputy who must turn on two-step verification and sign in again; until then they have no access. */
+  mfaRequired?: boolean;
+  /**
+     * This session passed two-step verification (null when unknown)
+     * @nullable
+     */
+  secondFactorVerified?: boolean | null;
 }
 
 export interface AreaAccessUpdate {

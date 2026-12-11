@@ -1,0 +1,18 @@
+# Security alerts and update proposals for the app's libraries.
+# Dependabot opens a pull request when a library has a known vulnerability
+# (and a weekly batch of minor updates). Nothing is merged automatically:
+# every update is reviewed and tested like any other change.
+version: 2
+updates:
+  - package-ecosystem: "npm"   # also covers pnpm workspaces
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Asia/Karachi"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "deps"
