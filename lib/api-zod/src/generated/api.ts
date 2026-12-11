@@ -99,6 +99,7 @@ export const GetOrdersResponse = zod.array(GetOrdersResponseItem)
 /**
  * @summary Create an order
  */
+export const createOrderBodyBuyerMin = 1;
 
 export const createOrderBodyOverShipTolerancePctMin = 0;
 export const createOrderBodyOverShipTolerancePctMax = 100;
@@ -108,12 +109,14 @@ export const createOrderBodyOrderValueMin = 0;
 export const createOrderBodyCurrencyCodeMin = 3;
 export const createOrderBodyCurrencyCodeMax = 3;
 
+export const createOrderBodyStyleMin = 1;
 
+export const createOrderBodyQuantityMin = 1;
 
 
 
 export const CreateOrderBody = zod.object({
-  "buyer": zod.string().min(1),
+  "buyer": zod.string().min(createOrderBodyBuyerMin),
   "buyerId": zod.uuid().optional(),
   "poReceivedAt": zod.coerce.date().optional().describe('Defaults to now; its year goes into the invoice reference'),
   "poIssueDate": zod.coerce.date().optional(),
@@ -128,9 +131,9 @@ export const CreateOrderBody = zod.object({
   "orderValue": zod.number().min(createOrderBodyOrderValueMin).optional(),
   "currencyCode": zod.string().min(createOrderBodyCurrencyCodeMin).max(createOrderBodyCurrencyCodeMax).optional(),
   "poNumber": zod.string().optional(),
-  "style": zod.string().min(1),
+  "style": zod.string().min(createOrderBodyStyleMin),
   "description": zod.string().optional(),
-  "quantity": zod.int().min(1),
+  "quantity": zod.int().min(createOrderBodyQuantityMin),
   "deliveryDate": zod.coerce.date(),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']).optional()
 }).describe('Creating an order assigns the next BK invoice number. A PO number is required. Give buyerId, or a buyer name/abbreviation that matches a known buyer.')
@@ -223,6 +226,7 @@ export const UpdateOrderParams = zod.object({
   "orderId": zod.uuid()
 })
 
+export const updateOrderBodyPcsPerCartonMin = 1;
 export const updateOrderBodyPcsPerCartonMax = 10000;
 
 export const updateOrderBodyGarmentDescriptionMax = 300;
@@ -230,18 +234,21 @@ export const updateOrderBodyGarmentDescriptionMax = 300;
 export const updateOrderBodyOverShipTolerancePctMin = 0;
 export const updateOrderBodyOverShipTolerancePctMax = 100;
 
+export const updateOrderBodyBuyerMin = 1;
 
 export const updateOrderBodyOrderValueMin = 0;
 
 export const updateOrderBodyCurrencyCodeMin = 3;
 export const updateOrderBodyCurrencyCodeMax = 3;
 
+export const updateOrderBodyStyleMin = 1;
 
+export const updateOrderBodyQuantityMin = 1;
 
 
 
 export const UpdateOrderBody = zod.object({
-  "pcsPerCarton": zod.int().min(1).max(updateOrderBodyPcsPerCartonMax).nullish(),
+  "pcsPerCarton": zod.int().min(updateOrderBodyPcsPerCartonMin).max(updateOrderBodyPcsPerCartonMax).nullish(),
   "garmentDescription": zod.string().max(updateOrderBodyGarmentDescriptionMax).nullish(),
   "poIssueDate": zod.coerce.date().nullish(),
   "endCustomer": zod.string().nullish(),
@@ -250,15 +257,15 @@ export const UpdateOrderBody = zod.object({
   "shipVia": zod.string().nullish(),
   "countryOfOrigin": zod.string().nullish(),
   "overShipTolerancePct": zod.number().min(updateOrderBodyOverShipTolerancePctMin).max(updateOrderBodyOverShipTolerancePctMax).nullish(),
-  "buyer": zod.string().min(1).optional(),
+  "buyer": zod.string().min(updateOrderBodyBuyerMin).optional(),
   "agencyName": zod.string().nullish(),
   "previousOrderReference": zod.string().nullish(),
   "orderValue": zod.number().min(updateOrderBodyOrderValueMin).nullish(),
   "currencyCode": zod.string().min(updateOrderBodyCurrencyCodeMin).max(updateOrderBodyCurrencyCodeMax).nullish(),
   "poNumber": zod.string().nullish(),
-  "style": zod.string().min(1).optional(),
+  "style": zod.string().min(updateOrderBodyStyleMin).optional(),
   "description": zod.string().nullish(),
-  "quantity": zod.int().min(1).optional(),
+  "quantity": zod.int().min(updateOrderBodyQuantityMin).optional(),
   "deliveryDate": zod.coerce.date().optional(),
   "status": zod.enum(['draft', 'development', 'in_production', 'ready_to_ship', 'shipped']).optional(),
   "priority": zod.enum(['low', 'normal', 'high', 'urgent']).optional()
@@ -350,19 +357,22 @@ export const RequestOrderFileUploadParams = zod.object({
   "orderId": zod.uuid()
 })
 
+export const requestOrderFileUploadBodyNameMin = 1;
 export const requestOrderFileUploadBodyNameMax = 255;
 
+export const requestOrderFileUploadBodyContentTypeMin = 1;
 export const requestOrderFileUploadBodyContentTypeMax = 100;
 
+export const requestOrderFileUploadBodySizeBytesMin = 1;
 export const requestOrderFileUploadBodySizeBytesMax = 26214400;
 
 
 
 export const RequestOrderFileUploadBody = zod.object({
   "fileType": zod.enum(['document', 'garment_image']),
-  "name": zod.string().min(1).max(requestOrderFileUploadBodyNameMax),
-  "contentType": zod.string().min(1).max(requestOrderFileUploadBodyContentTypeMax),
-  "sizeBytes": zod.int().min(1).max(requestOrderFileUploadBodySizeBytesMax)
+  "name": zod.string().min(requestOrderFileUploadBodyNameMin).max(requestOrderFileUploadBodyNameMax),
+  "contentType": zod.string().min(requestOrderFileUploadBodyContentTypeMin).max(requestOrderFileUploadBodyContentTypeMax),
+  "sizeBytes": zod.int().min(requestOrderFileUploadBodySizeBytesMin).max(requestOrderFileUploadBodySizeBytesMax)
 })
 
 export const RequestOrderFileUploadResponse = zod.object({
@@ -630,8 +640,10 @@ export const listDashboardsResponseDashboardsItemLayoutWidgetsItemXMax = 11;
 
 export const listDashboardsResponseDashboardsItemLayoutWidgetsItemYMin = 0;
 
+export const listDashboardsResponseDashboardsItemLayoutWidgetsItemWMin = 1;
 export const listDashboardsResponseDashboardsItemLayoutWidgetsItemWMax = 12;
 
+export const listDashboardsResponseDashboardsItemLayoutWidgetsItemHMin = 1;
 export const listDashboardsResponseDashboardsItemLayoutWidgetsItemHMax = 20;
 
 export const listDashboardsResponseDashboardsItemLayoutWidgetsMax = 30;
@@ -641,8 +653,10 @@ export const listDashboardsResponseTemplateLayoutWidgetsItemXMax = 11;
 
 export const listDashboardsResponseTemplateLayoutWidgetsItemYMin = 0;
 
+export const listDashboardsResponseTemplateLayoutWidgetsItemWMin = 1;
 export const listDashboardsResponseTemplateLayoutWidgetsItemWMax = 12;
 
+export const listDashboardsResponseTemplateLayoutWidgetsItemHMin = 1;
 export const listDashboardsResponseTemplateLayoutWidgetsItemHMax = 20;
 
 export const listDashboardsResponseTemplateLayoutWidgetsMax = 30;
@@ -665,8 +679,8 @@ export const ListDashboardsResponse = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(listDashboardsResponseDashboardsItemLayoutWidgetsItemXMin).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(listDashboardsResponseDashboardsItemLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemHMax),
+  "w": zod.int().min(listDashboardsResponseDashboardsItemLayoutWidgetsItemWMin).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemWMax),
+  "h": zod.int().min(listDashboardsResponseDashboardsItemLayoutWidgetsItemHMin).max(listDashboardsResponseDashboardsItemLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(listDashboardsResponseDashboardsItemLayoutWidgetsMax)
 }),
@@ -688,8 +702,8 @@ export const ListDashboardsResponse = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(listDashboardsResponseTemplateLayoutWidgetsItemXMin).max(listDashboardsResponseTemplateLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(listDashboardsResponseTemplateLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(listDashboardsResponseTemplateLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(listDashboardsResponseTemplateLayoutWidgetsItemHMax),
+  "w": zod.int().min(listDashboardsResponseTemplateLayoutWidgetsItemWMin).max(listDashboardsResponseTemplateLayoutWidgetsItemWMax),
+  "h": zod.int().min(listDashboardsResponseTemplateLayoutWidgetsItemHMin).max(listDashboardsResponseTemplateLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(listDashboardsResponseTemplateLayoutWidgetsMax)
 }),
@@ -702,6 +716,7 @@ export const ListDashboardsResponse = zod.object({
 /**
  * @summary Save a new dashboard (up to 10 per user; the first becomes the default)
  */
+export const createDashboardBodyNameMin = 1;
 export const createDashboardBodyNameMax = 80;
 
 export const createDashboardBodyLayoutWidgetsItemXMin = 0;
@@ -709,8 +724,10 @@ export const createDashboardBodyLayoutWidgetsItemXMax = 11;
 
 export const createDashboardBodyLayoutWidgetsItemYMin = 0;
 
+export const createDashboardBodyLayoutWidgetsItemWMin = 1;
 export const createDashboardBodyLayoutWidgetsItemWMax = 12;
 
+export const createDashboardBodyLayoutWidgetsItemHMin = 1;
 export const createDashboardBodyLayoutWidgetsItemHMax = 20;
 
 export const createDashboardBodyLayoutWidgetsMax = 30;
@@ -718,7 +735,7 @@ export const createDashboardBodyLayoutWidgetsMax = 30;
 
 
 export const CreateDashboardBody = zod.object({
-  "name": zod.string().min(1).max(createDashboardBodyNameMax),
+  "name": zod.string().min(createDashboardBodyNameMin).max(createDashboardBodyNameMax),
   "layout": zod.object({
   "widgets": zod.array(zod.object({
   "id": zod.string().describe('Unique within the layout: letters, digits, - or _'),
@@ -728,8 +745,8 @@ export const CreateDashboardBody = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(createDashboardBodyLayoutWidgetsItemXMin).max(createDashboardBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(createDashboardBodyLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(createDashboardBodyLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(createDashboardBodyLayoutWidgetsItemHMax),
+  "w": zod.int().min(createDashboardBodyLayoutWidgetsItemWMin).max(createDashboardBodyLayoutWidgetsItemWMax),
+  "h": zod.int().min(createDashboardBodyLayoutWidgetsItemHMin).max(createDashboardBodyLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(createDashboardBodyLayoutWidgetsMax)
 }),
@@ -741,8 +758,10 @@ export const createDashboardResponseLayoutWidgetsItemXMax = 11;
 
 export const createDashboardResponseLayoutWidgetsItemYMin = 0;
 
+export const createDashboardResponseLayoutWidgetsItemWMin = 1;
 export const createDashboardResponseLayoutWidgetsItemWMax = 12;
 
+export const createDashboardResponseLayoutWidgetsItemHMin = 1;
 export const createDashboardResponseLayoutWidgetsItemHMax = 20;
 
 export const createDashboardResponseLayoutWidgetsMax = 30;
@@ -764,8 +783,8 @@ export const CreateDashboardResponse = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(createDashboardResponseLayoutWidgetsItemXMin).max(createDashboardResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(createDashboardResponseLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(createDashboardResponseLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(createDashboardResponseLayoutWidgetsItemHMax),
+  "w": zod.int().min(createDashboardResponseLayoutWidgetsItemWMin).max(createDashboardResponseLayoutWidgetsItemWMax),
+  "h": zod.int().min(createDashboardResponseLayoutWidgetsItemHMin).max(createDashboardResponseLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(createDashboardResponseLayoutWidgetsMax)
 }),
@@ -781,6 +800,7 @@ export const UpdateDashboardParams = zod.object({
   "dashboardId": zod.uuid()
 })
 
+export const updateDashboardBodyNameMin = 1;
 export const updateDashboardBodyNameMax = 80;
 
 export const updateDashboardBodyLayoutWidgetsItemXMin = 0;
@@ -788,8 +808,10 @@ export const updateDashboardBodyLayoutWidgetsItemXMax = 11;
 
 export const updateDashboardBodyLayoutWidgetsItemYMin = 0;
 
+export const updateDashboardBodyLayoutWidgetsItemWMin = 1;
 export const updateDashboardBodyLayoutWidgetsItemWMax = 12;
 
+export const updateDashboardBodyLayoutWidgetsItemHMin = 1;
 export const updateDashboardBodyLayoutWidgetsItemHMax = 20;
 
 export const updateDashboardBodyLayoutWidgetsMax = 30;
@@ -797,7 +819,7 @@ export const updateDashboardBodyLayoutWidgetsMax = 30;
 
 
 export const UpdateDashboardBody = zod.object({
-  "name": zod.string().min(1).max(updateDashboardBodyNameMax).optional(),
+  "name": zod.string().min(updateDashboardBodyNameMin).max(updateDashboardBodyNameMax).optional(),
   "layout": zod.object({
   "widgets": zod.array(zod.object({
   "id": zod.string().describe('Unique within the layout: letters, digits, - or _'),
@@ -807,8 +829,8 @@ export const UpdateDashboardBody = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(updateDashboardBodyLayoutWidgetsItemXMin).max(updateDashboardBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(updateDashboardBodyLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(updateDashboardBodyLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(updateDashboardBodyLayoutWidgetsItemHMax),
+  "w": zod.int().min(updateDashboardBodyLayoutWidgetsItemWMin).max(updateDashboardBodyLayoutWidgetsItemWMax),
+  "h": zod.int().min(updateDashboardBodyLayoutWidgetsItemHMin).max(updateDashboardBodyLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(updateDashboardBodyLayoutWidgetsMax)
 }).optional(),
@@ -820,8 +842,10 @@ export const updateDashboardResponseLayoutWidgetsItemXMax = 11;
 
 export const updateDashboardResponseLayoutWidgetsItemYMin = 0;
 
+export const updateDashboardResponseLayoutWidgetsItemWMin = 1;
 export const updateDashboardResponseLayoutWidgetsItemWMax = 12;
 
+export const updateDashboardResponseLayoutWidgetsItemHMin = 1;
 export const updateDashboardResponseLayoutWidgetsItemHMax = 20;
 
 export const updateDashboardResponseLayoutWidgetsMax = 30;
@@ -843,8 +867,8 @@ export const UpdateDashboardResponse = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(updateDashboardResponseLayoutWidgetsItemXMin).max(updateDashboardResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(updateDashboardResponseLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(updateDashboardResponseLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(updateDashboardResponseLayoutWidgetsItemHMax),
+  "w": zod.int().min(updateDashboardResponseLayoutWidgetsItemWMin).max(updateDashboardResponseLayoutWidgetsItemWMax),
+  "h": zod.int().min(updateDashboardResponseLayoutWidgetsItemHMin).max(updateDashboardResponseLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(updateDashboardResponseLayoutWidgetsMax)
 }),
@@ -871,8 +895,10 @@ export const listDashboardTemplatesResponseLayoutWidgetsItemXMax = 11;
 
 export const listDashboardTemplatesResponseLayoutWidgetsItemYMin = 0;
 
+export const listDashboardTemplatesResponseLayoutWidgetsItemWMin = 1;
 export const listDashboardTemplatesResponseLayoutWidgetsItemWMax = 12;
 
+export const listDashboardTemplatesResponseLayoutWidgetsItemHMin = 1;
 export const listDashboardTemplatesResponseLayoutWidgetsItemHMax = 20;
 
 export const listDashboardTemplatesResponseLayoutWidgetsMax = 30;
@@ -894,8 +920,8 @@ export const ListDashboardTemplatesResponseItem = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(listDashboardTemplatesResponseLayoutWidgetsItemXMin).max(listDashboardTemplatesResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(listDashboardTemplatesResponseLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(listDashboardTemplatesResponseLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(listDashboardTemplatesResponseLayoutWidgetsItemHMax),
+  "w": zod.int().min(listDashboardTemplatesResponseLayoutWidgetsItemWMin).max(listDashboardTemplatesResponseLayoutWidgetsItemWMax),
+  "h": zod.int().min(listDashboardTemplatesResponseLayoutWidgetsItemHMin).max(listDashboardTemplatesResponseLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(listDashboardTemplatesResponseLayoutWidgetsMax)
 }),
@@ -908,13 +934,15 @@ export const ListDashboardTemplatesResponse = zod.array(ListDashboardTemplatesRe
 /**
  * @summary Create or replace a department's template ("*" = everyone without a department template)
  */
+export const saveDashboardTemplatePathDepartmentMin = 1;
 
 
 
 export const SaveDashboardTemplateParams = zod.object({
-  "department": zod.coerce.string().min(1)
+  "department": zod.coerce.string().min(saveDashboardTemplatePathDepartmentMin)
 })
 
+export const saveDashboardTemplateBodyNameMin = 1;
 export const saveDashboardTemplateBodyNameMax = 80;
 
 export const saveDashboardTemplateBodyLayoutWidgetsItemXMin = 0;
@@ -922,8 +950,10 @@ export const saveDashboardTemplateBodyLayoutWidgetsItemXMax = 11;
 
 export const saveDashboardTemplateBodyLayoutWidgetsItemYMin = 0;
 
+export const saveDashboardTemplateBodyLayoutWidgetsItemWMin = 1;
 export const saveDashboardTemplateBodyLayoutWidgetsItemWMax = 12;
 
+export const saveDashboardTemplateBodyLayoutWidgetsItemHMin = 1;
 export const saveDashboardTemplateBodyLayoutWidgetsItemHMax = 20;
 
 export const saveDashboardTemplateBodyLayoutWidgetsMax = 30;
@@ -931,7 +961,7 @@ export const saveDashboardTemplateBodyLayoutWidgetsMax = 30;
 
 
 export const SaveDashboardTemplateBody = zod.object({
-  "name": zod.string().min(1).max(saveDashboardTemplateBodyNameMax),
+  "name": zod.string().min(saveDashboardTemplateBodyNameMin).max(saveDashboardTemplateBodyNameMax),
   "layout": zod.object({
   "widgets": zod.array(zod.object({
   "id": zod.string().describe('Unique within the layout: letters, digits, - or _'),
@@ -941,8 +971,8 @@ export const SaveDashboardTemplateBody = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(saveDashboardTemplateBodyLayoutWidgetsItemXMin).max(saveDashboardTemplateBodyLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(saveDashboardTemplateBodyLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(saveDashboardTemplateBodyLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(saveDashboardTemplateBodyLayoutWidgetsItemHMax),
+  "w": zod.int().min(saveDashboardTemplateBodyLayoutWidgetsItemWMin).max(saveDashboardTemplateBodyLayoutWidgetsItemWMax),
+  "h": zod.int().min(saveDashboardTemplateBodyLayoutWidgetsItemHMin).max(saveDashboardTemplateBodyLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(saveDashboardTemplateBodyLayoutWidgetsMax)
 })
@@ -953,8 +983,10 @@ export const saveDashboardTemplateResponseLayoutWidgetsItemXMax = 11;
 
 export const saveDashboardTemplateResponseLayoutWidgetsItemYMin = 0;
 
+export const saveDashboardTemplateResponseLayoutWidgetsItemWMin = 1;
 export const saveDashboardTemplateResponseLayoutWidgetsItemWMax = 12;
 
+export const saveDashboardTemplateResponseLayoutWidgetsItemHMin = 1;
 export const saveDashboardTemplateResponseLayoutWidgetsItemHMax = 20;
 
 export const saveDashboardTemplateResponseLayoutWidgetsMax = 30;
@@ -976,8 +1008,8 @@ export const SaveDashboardTemplateResponse = zod.object({
   "params": zod.record(zod.string(), zod.unknown()).optional(),
   "x": zod.int().min(saveDashboardTemplateResponseLayoutWidgetsItemXMin).max(saveDashboardTemplateResponseLayoutWidgetsItemXMax).describe('Column (12-column grid)'),
   "y": zod.int().min(saveDashboardTemplateResponseLayoutWidgetsItemYMin),
-  "w": zod.int().min(1).max(saveDashboardTemplateResponseLayoutWidgetsItemWMax),
-  "h": zod.int().min(1).max(saveDashboardTemplateResponseLayoutWidgetsItemHMax),
+  "w": zod.int().min(saveDashboardTemplateResponseLayoutWidgetsItemWMin).max(saveDashboardTemplateResponseLayoutWidgetsItemWMax),
+  "h": zod.int().min(saveDashboardTemplateResponseLayoutWidgetsItemHMin).max(saveDashboardTemplateResponseLayoutWidgetsItemHMax),
   "accessible": zod.boolean().optional().describe('Returned by the server: false when the user lost access to this widget\'s source')
 })).max(saveDashboardTemplateResponseLayoutWidgetsMax)
 }),
@@ -989,11 +1021,12 @@ export const SaveDashboardTemplateResponse = zod.object({
 /**
  * @summary Remove a department's template
  */
+export const deleteDashboardTemplatePathDepartmentMin = 1;
 
 
 
 export const DeleteDashboardTemplateParams = zod.object({
-  "department": zod.coerce.string().min(1)
+  "department": zod.coerce.string().min(deleteDashboardTemplatePathDepartmentMin)
 })
 
 export const DeleteDashboardTemplateResponse = zod.void()
@@ -1361,6 +1394,7 @@ export const UpdateOrderDocumentParams = zod.object({
 export const updateOrderDocumentBodyAllowancePctMin = 0;
 export const updateOrderDocumentBodyAllowancePctMax = 50;
 
+export const updateOrderDocumentBodyPcsPerCartonMin = 1;
 export const updateOrderDocumentBodyPcsPerCartonMax = 10000;
 
 export const updateOrderDocumentBodyPreviousReferenceMax = 120;
@@ -1375,7 +1409,7 @@ export const updateOrderDocumentBodySectionsQualityMax = 200;
 
 export const UpdateOrderDocumentBody = zod.object({
   "allowancePct": zod.number().min(updateOrderDocumentBodyAllowancePctMin).max(updateOrderDocumentBodyAllowancePctMax).optional(),
-  "pcsPerCarton": zod.int().min(1).max(updateOrderDocumentBodyPcsPerCartonMax).nullish(),
+  "pcsPerCarton": zod.int().min(updateOrderDocumentBodyPcsPerCartonMin).max(updateOrderDocumentBodyPcsPerCartonMax).nullish(),
   "previousReference": zod.string().max(updateOrderDocumentBodyPreviousReferenceMax).nullish(),
   "remarks": zod.string().max(updateOrderDocumentBodyRemarksMax).nullish(),
   "sections": zod.record(zod.string(), zod.object({
@@ -1616,12 +1650,13 @@ export const RequestOrderDocumentChangesParams = zod.object({
   "documentId": zod.uuid()
 })
 
+export const requestOrderDocumentChangesBodyNoteMin = 1;
 export const requestOrderDocumentChangesBodyNoteMax = 1000;
 
 
 
 export const RequestOrderDocumentChangesBody = zod.object({
-  "note": zod.string().min(1).max(requestOrderDocumentChangesBodyNoteMax)
+  "note": zod.string().min(requestOrderDocumentChangesBodyNoteMin).max(requestOrderDocumentChangesBodyNoteMax)
 })
 
 export const requestOrderDocumentChangesResponseDataOneCompanyNameMax = 120;
@@ -2463,6 +2498,7 @@ export const GetInvoiceCounterResponse = zod.object({
  * The next new order gets lastNumber + 1. Cannot go below the highest invoice number already on an order.
  * @summary Set the last-used BK invoice number (admins only)
  */
+export const setInvoiceCounterBodyLastNumberMin = 1;
 
 export const setInvoiceCounterBodyReasonMin = 3;
 export const setInvoiceCounterBodyReasonMax = 500;
@@ -2470,7 +2506,7 @@ export const setInvoiceCounterBodyReasonMax = 500;
 
 
 export const SetInvoiceCounterBody = zod.object({
-  "lastNumber": zod.int().min(1),
+  "lastNumber": zod.int().min(setInvoiceCounterBodyLastNumberMin),
   "reason": zod.string().min(setInvoiceCounterBodyReasonMin).max(setInvoiceCounterBodyReasonMax)
 })
 
@@ -2489,6 +2525,7 @@ export const SetOrderInvoiceNumberParams = zod.object({
   "orderId": zod.uuid()
 })
 
+export const setOrderInvoiceNumberBodyInvoiceNumberMin = 1;
 
 export const setOrderInvoiceNumberBodyReasonMin = 3;
 export const setOrderInvoiceNumberBodyReasonMax = 500;
@@ -2496,7 +2533,7 @@ export const setOrderInvoiceNumberBodyReasonMax = 500;
 
 
 export const SetOrderInvoiceNumberBody = zod.object({
-  "invoiceNumber": zod.int().min(1),
+  "invoiceNumber": zod.int().min(setOrderInvoiceNumberBodyInvoiceNumberMin),
   "reason": zod.string().min(setOrderInvoiceNumberBodyReasonMin).max(setOrderInvoiceNumberBodyReasonMax)
 })
 
@@ -2617,11 +2654,12 @@ export const GetAccessTemplatesResponse = zod.array(GetAccessTemplatesResponseIt
  * Fields left out are unchanged. `areas` sets only the areas given; `permissions` replaces the whole list. You cannot change your own access or the administrator's; only the administrator can change the deputy. Every change is logged.
  * @summary Approve or disable a user, set their department, area access and special permissions
  */
+export const updateUserAccessPathUserIdMin = 1;
 
 
 
 export const UpdateUserAccessParams = zod.object({
-  "userId": zod.coerce.string().min(1)
+  "userId": zod.coerce.string().min(updateUserAccessPathUserIdMin)
 })
 
 export const UpdateUserAccessBody = zod.object({
@@ -2663,11 +2701,12 @@ export const UpdateUserAccessResponse = zod.object({
  * Up to 2 administrators and 2 deputies. An administrator can promote an approved user to administrator or deputy, or demote a deputy. Nobody can change another administrator; an administrator can step down themselves (role deputy or user) only while another administrator remains.
  * @summary Change a user's role (administrators only)
  */
+export const setUserRolePathUserIdMin = 1;
 
 
 
 export const SetUserRoleParams = zod.object({
-  "userId": zod.coerce.string().min(1)
+  "userId": zod.coerce.string().min(setUserRolePathUserIdMin)
 })
 
 export const SetUserRoleBody = zod.object({
@@ -2700,11 +2739,12 @@ export const SetUserRoleResponse = zod.object({
  * Same as setting role admin. The acting administrator keeps their role.
  * @summary Make an approved user an administrator (administrators only; up to 2)
  */
+export const transferAdminPathUserIdMin = 1;
 
 
 
 export const TransferAdminParams = zod.object({
-  "userId": zod.coerce.string().min(1)
+  "userId": zod.coerce.string().min(transferAdminPathUserIdMin)
 })
 
 export const TransferAdminBody = zod.object({
@@ -2763,12 +2803,13 @@ export const ReapplyOrderEmailsResponse = zod.object({
  * Reads the mailbox read-only, stores emails about allow-listed POs (INTAKE_PO_ALLOWLIST, or every PO when it is "*") that reached the mailbox on or after INTAKE_START_DATE, with their attachments, creates the order for a new PO that arrives with its PO sheet, and applies PO and trims sheets to the order (later email wins). With dryRun nothing is written.
  * @summary Read new mail from the orders mailbox now (admins only)
  */
+export const runEmailIntakeBodyRescanFromUidMin = 1;
 
 
 
 export const RunEmailIntakeBody = zod.object({
   "dryRun": zod.boolean().describe('True to see what would happen without writing anything'),
-  "rescanFromUid": zod.int().min(1).optional().describe('Re-read from this mailbox UID instead of where the last run stopped')
+  "rescanFromUid": zod.int().min(runEmailIntakeBodyRescanFromUidMin).optional().describe('Re-read from this mailbox UID instead of where the last run stopped')
 })
 
 export const RunEmailIntakeResponse = zod.object({
@@ -2883,22 +2924,26 @@ export const GetMaterialsResponse = zod.array(GetMaterialsResponseItem)
 /**
  * @summary Record a material receipt
  */
+export const createMaterialLotBodyMaterialMin = 1;
 
+export const createMaterialLotBodySupplierMin = 1;
 
+export const createMaterialLotBodyLotReferenceMin = 1;
 
 export const createMaterialLotBodyQuantityExclusiveMin = 0;
 
+export const createMaterialLotBodyUnitMin = 1;
 
 
 
 export const CreateMaterialLotBody = zod.object({
   "orderId": zod.uuid().nullish(),
-  "material": zod.string().min(1),
+  "material": zod.string().min(createMaterialLotBodyMaterialMin),
   "type": zod.enum(['yarn', 'greige_fabric', 'dyed_fabric', 'trims']),
-  "supplier": zod.string().min(1),
-  "lotReference": zod.string().min(1),
+  "supplier": zod.string().min(createMaterialLotBodySupplierMin),
+  "lotReference": zod.string().min(createMaterialLotBodyLotReferenceMin),
   "quantity": zod.number().gt(createMaterialLotBodyQuantityExclusiveMin),
-  "unit": zod.string().min(1),
+  "unit": zod.string().min(createMaterialLotBodyUnitMin),
   "receivedAt": zod.coerce.date()
 })
 

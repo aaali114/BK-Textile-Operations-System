@@ -87,13 +87,29 @@ import type {
 import { customFetch } from '../custom-fetch';
 import type { ErrorType , BodyType } from '../custom-fetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -167,6 +183,10 @@ export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healt
 export type HealthCheckQueryError = ErrorType<unknown>
 
 
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -177,6 +197,10 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -187,14 +211,18 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns server health status
  * @summary Health check
  */
-
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -268,6 +296,7 @@ export type GetDashboardSummaryQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetDashboardSummaryQueryError = ErrorType<unknown>
 
 
+/** @summary Get the operations overview */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -278,6 +307,7 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get the operations overview */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -288,14 +318,12 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get the operations overview */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get the operations overview
- */
-
+/** @summary Get the operations overview */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -376,6 +404,7 @@ export type GetOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof getOrde
 export type GetOrdersQueryError = ErrorType<unknown>
 
 
+/** @summary List orders */
 export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<unknown>>(
  params: undefined |  GetOrdersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -386,6 +415,7 @@ export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List orders */
 export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<unknown>>(
  params?: GetOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -396,14 +426,12 @@ export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List orders */
 export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<unknown>>(
  params?: GetOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List orders
- */
-
+/** @summary List orders */
 export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<unknown>>(
  params?: GetOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -435,25 +463,11 @@ export const getCreateOrderUrl = () => {
  */
 export const createOrder = async (orderInput: OrderInput, options?: Parameters<typeof customFetch>[1]): Promise<Order> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Order>(getCreateOrderUrl(),
+  return customFetch<Order>(getCreateOrderUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(orderInput)
   }
 );}
@@ -496,9 +510,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateOrderMutationError = ErrorType<unknown>
     export type CreateOrderMutationVariables = {data: BodyType<OrderInput>}
 
-    /**
- * @summary Create an order
- */
+    /** @summary Create an order */
 export const useCreateOrder = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,CreateOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -565,6 +577,7 @@ export type GetOrderQueryResult = NonNullable<Awaited<ReturnType<typeof getOrder
 export type GetOrderQueryError = ErrorType<void>
 
 
+/** @summary Get an order */
 export function useGetOrder<TData = Awaited<ReturnType<typeof getOrder>>, TError = ErrorType<void>>(
  orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrder>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -575,6 +588,7 @@ export function useGetOrder<TData = Awaited<ReturnType<typeof getOrder>>, TError
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get an order */
 export function useGetOrder<TData = Awaited<ReturnType<typeof getOrder>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrder>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -585,14 +599,12 @@ export function useGetOrder<TData = Awaited<ReturnType<typeof getOrder>>, TError
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get an order */
 export function useGetOrder<TData = Awaited<ReturnType<typeof getOrder>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get an order
- */
-
+/** @summary Get an order */
 export function useGetOrder<TData = Awaited<ReturnType<typeof getOrder>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -625,25 +637,11 @@ export const getUpdateOrderUrl = (orderId: string,) => {
 export const updateOrder = async (orderId: string,
     orderUpdate: OrderUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Order> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Order>(getUpdateOrderUrl(orderId),
+  return customFetch<Order>(getUpdateOrderUrl(orderId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(orderUpdate)
   }
 );}
@@ -686,9 +684,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOrderMutationError = ErrorType<void>
     export type UpdateOrderMutationVariables = {orderId: string;data: BodyType<OrderUpdate>}
 
-    /**
- * @summary Update an order
- */
+    /** @summary Update an order */
 export const useUpdateOrder = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOrder>>, TError,UpdateOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -755,6 +751,7 @@ export type GetOrderActivityQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetOrderActivityQueryError = ErrorType<void>
 
 
+/** @summary Get the change history for an order */
 export function useGetOrderActivity<TData = Awaited<ReturnType<typeof getOrderActivity>>, TError = ErrorType<void>>(
  orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderActivity>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -765,6 +762,7 @@ export function useGetOrderActivity<TData = Awaited<ReturnType<typeof getOrderAc
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get the change history for an order */
 export function useGetOrderActivity<TData = Awaited<ReturnType<typeof getOrderActivity>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderActivity>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -775,14 +773,12 @@ export function useGetOrderActivity<TData = Awaited<ReturnType<typeof getOrderAc
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get the change history for an order */
 export function useGetOrderActivity<TData = Awaited<ReturnType<typeof getOrderActivity>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderActivity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get the change history for an order
- */
-
+/** @summary Get the change history for an order */
 export function useGetOrderActivity<TData = Awaited<ReturnType<typeof getOrderActivity>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderActivity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -856,6 +852,7 @@ export type GetOrderFilesQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetOrderFilesQueryError = ErrorType<void>
 
 
+/** @summary List files attached to an order */
 export function useGetOrderFiles<TData = Awaited<ReturnType<typeof getOrderFiles>>, TError = ErrorType<void>>(
  orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderFiles>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -866,6 +863,7 @@ export function useGetOrderFiles<TData = Awaited<ReturnType<typeof getOrderFiles
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List files attached to an order */
 export function useGetOrderFiles<TData = Awaited<ReturnType<typeof getOrderFiles>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderFiles>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -876,14 +874,12 @@ export function useGetOrderFiles<TData = Awaited<ReturnType<typeof getOrderFiles
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List files attached to an order */
 export function useGetOrderFiles<TData = Awaited<ReturnType<typeof getOrderFiles>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderFiles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List files attached to an order
- */
-
+/** @summary List files attached to an order */
 export function useGetOrderFiles<TData = Awaited<ReturnType<typeof getOrderFiles>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderFiles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -916,25 +912,11 @@ export const getRequestOrderFileUploadUrl = (orderId: string,) => {
 export const requestOrderFileUpload = async (orderId: string,
     orderFileUploadRequest: OrderFileUploadRequest, options?: Parameters<typeof customFetch>[1]): Promise<OrderFileUploadResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<OrderFileUploadResponse>(getRequestOrderFileUploadUrl(orderId),
+  return customFetch<OrderFileUploadResponse>(getRequestOrderFileUploadUrl(orderId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(orderFileUploadRequest)
   }
 );}
@@ -977,9 +959,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RequestOrderFileUploadMutationError = ErrorType<void>
     export type RequestOrderFileUploadMutationVariables = {orderId: string;data: BodyType<OrderFileUploadRequest>}
 
-    /**
- * @summary Request a private upload URL for an order file
- */
+    /** @summary Request a private upload URL for an order file */
 export const useRequestOrderFileUpload = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestOrderFileUpload>>, TError,RequestOrderFileUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1053,9 +1033,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CompleteOrderFileUploadMutationError = ErrorType<void>
     export type CompleteOrderFileUploadMutationVariables = {orderId: string;fileId: string}
 
-    /**
- * @summary Confirm that an order file upload completed
- */
+    /** @summary Confirm that an order file upload completed */
 export const useCompleteOrderFileUpload = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeOrderFileUpload>>, TError,CompleteOrderFileUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1082,25 +1060,11 @@ export const getArchiveOrderUrl = (orderId: string,) => {
 export const archiveOrder = async (orderId: string,
     archiveRequest?: ArchiveRequest, options?: Parameters<typeof customFetch>[1]): Promise<Order> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Order>(getArchiveOrderUrl(orderId),
+  return customFetch<Order>(getArchiveOrderUrl(orderId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(archiveRequest)
   }
 );}
@@ -1144,6 +1108,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ArchiveOrderMutationVariables = {orderId: string;data?: BodyType<ArchiveRequest>}
 
     /**
+ * The order disappears from lists and dashboards and cannot be changed until restored. It keeps its BK invoice number. Needs Write access to merchandising.
  * @summary Delete an order (moves it to the Bin; restorable)
  */
 export const useArchiveOrder = <TError = ErrorType<void>,
@@ -1217,9 +1182,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RestoreOrderMutationError = ErrorType<void>
     export type RestoreOrderMutationVariables = {orderId: string}
 
-    /**
- * @summary Restore an order from the Bin
- */
+    /** @summary Restore an order from the Bin */
 export const useRestoreOrder = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreOrder>>, TError,RestoreOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1247,25 +1210,11 @@ export const archiveOrderFile = async (orderId: string,
     fileId: string,
     archiveRequest?: ArchiveRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<void>(getArchiveOrderFileUrl(orderId,fileId),
+  return customFetch<void>(getArchiveOrderFileUrl(orderId,fileId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(archiveRequest)
   }
 );}
@@ -1308,9 +1257,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ArchiveOrderFileMutationError = ErrorType<void>
     export type ArchiveOrderFileMutationVariables = {orderId: string;fileId: string;data?: BodyType<ArchiveRequest>}
 
-    /**
- * @summary Delete an image or file from an order (moves it to the Bin)
- */
+    /** @summary Delete an image or file from an order (moves it to the Bin) */
 export const useArchiveOrderFile = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveOrderFile>>, TError,ArchiveOrderFileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1384,9 +1331,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RestoreOrderFileMutationError = ErrorType<void>
     export type RestoreOrderFileMutationVariables = {orderId: string;fileId: string}
 
-    /**
- * @summary Restore an image or file from the Bin
- */
+    /** @summary Restore an image or file from the Bin */
 export const useRestoreOrderFile = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreOrderFile>>, TError,RestoreOrderFileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1457,6 +1402,7 @@ export type DownloadOrderFileQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type DownloadOrderFileQueryError = ErrorType<void>
 
 
+/** @summary View or download a private order file */
 export function useDownloadOrderFile<TData = Awaited<ReturnType<typeof downloadOrderFile>>, TError = ErrorType<void>>(
  orderId: string,
     fileId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadOrderFile>>, TError, TData>> & Pick<
@@ -1468,6 +1414,7 @@ export function useDownloadOrderFile<TData = Awaited<ReturnType<typeof downloadO
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary View or download a private order file */
 export function useDownloadOrderFile<TData = Awaited<ReturnType<typeof downloadOrderFile>>, TError = ErrorType<void>>(
  orderId: string,
     fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadOrderFile>>, TError, TData>> & Pick<
@@ -1479,15 +1426,13 @@ export function useDownloadOrderFile<TData = Awaited<ReturnType<typeof downloadO
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary View or download a private order file */
 export function useDownloadOrderFile<TData = Awaited<ReturnType<typeof downloadOrderFile>>, TError = ErrorType<void>>(
  orderId: string,
     fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadOrderFile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary View or download a private order file
- */
-
+/** @summary View or download a private order file */
 export function useDownloadOrderFile<TData = Awaited<ReturnType<typeof downloadOrderFile>>, TError = ErrorType<void>>(
  orderId: string,
     fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadOrderFile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
@@ -1566,6 +1511,7 @@ export type PreviewOrderFileQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type PreviewOrderFileQueryError = ErrorType<void>
 
 
+/** @summary View a private order file inline */
 export function usePreviewOrderFile<TData = Awaited<ReturnType<typeof previewOrderFile>>, TError = ErrorType<void>>(
  orderId: string,
     fileId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewOrderFile>>, TError, TData>> & Pick<
@@ -1577,6 +1523,7 @@ export function usePreviewOrderFile<TData = Awaited<ReturnType<typeof previewOrd
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary View a private order file inline */
 export function usePreviewOrderFile<TData = Awaited<ReturnType<typeof previewOrderFile>>, TError = ErrorType<void>>(
  orderId: string,
     fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewOrderFile>>, TError, TData>> & Pick<
@@ -1588,15 +1535,13 @@ export function usePreviewOrderFile<TData = Awaited<ReturnType<typeof previewOrd
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary View a private order file inline */
 export function usePreviewOrderFile<TData = Awaited<ReturnType<typeof previewOrderFile>>, TError = ErrorType<void>>(
  orderId: string,
     fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewOrderFile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary View a private order file inline
- */
-
+/** @summary View a private order file inline */
 export function usePreviewOrderFile<TData = Awaited<ReturnType<typeof previewOrderFile>>, TError = ErrorType<void>>(
  orderId: string,
     fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewOrderFile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
@@ -1672,6 +1617,10 @@ export type GetCurrentUserQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetCurrentUserQueryError = ErrorType<unknown>
 
 
+/**
+ * Works for every signed-in user, including those waiting for approval. Hide pages and actions the user has no access to; the server enforces it anyway.
+ * @summary The signed-in user, their approval status and what they may access
+ */
 export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1682,6 +1631,10 @@ export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUs
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Works for every signed-in user, including those waiting for approval. Hide pages and actions the user has no access to; the server enforces it anyway.
+ * @summary The signed-in user, their approval status and what they may access
+ */
 export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1692,14 +1645,18 @@ export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUs
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Works for every signed-in user, including those waiting for approval. Hide pages and actions the user has no access to; the server enforces it anyway.
+ * @summary The signed-in user, their approval status and what they may access
+ */
 export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Works for every signed-in user, including those waiting for approval. Hide pages and actions the user has no access to; the server enforces it anyway.
  * @summary The signed-in user, their approval status and what they may access
  */
-
 export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1774,6 +1731,10 @@ export type ListDashboardSourcesQueryResult = NonNullable<Awaited<ReturnType<typ
 export type ListDashboardSourcesQueryError = ErrorType<unknown>
 
 
+/**
+ * Only sources in areas the user can read are listed.
+ * @summary Data sources this user may put on a dashboard
+ */
 export function useListDashboardSources<TData = Awaited<ReturnType<typeof listDashboardSources>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboardSources>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1784,6 +1745,10 @@ export function useListDashboardSources<TData = Awaited<ReturnType<typeof listDa
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Only sources in areas the user can read are listed.
+ * @summary Data sources this user may put on a dashboard
+ */
 export function useListDashboardSources<TData = Awaited<ReturnType<typeof listDashboardSources>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboardSources>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1794,14 +1759,18 @@ export function useListDashboardSources<TData = Awaited<ReturnType<typeof listDa
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Only sources in areas the user can read are listed.
+ * @summary Data sources this user may put on a dashboard
+ */
 export function useListDashboardSources<TData = Awaited<ReturnType<typeof listDashboardSources>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboardSources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Only sources in areas the user can read are listed.
  * @summary Data sources this user may put on a dashboard
  */
-
 export function useListDashboardSources<TData = Awaited<ReturnType<typeof listDashboardSources>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboardSources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1835,25 +1804,11 @@ export const getGetDashboardSourceDataUrl = (sourceId: string,) => {
 export const getDashboardSourceData = async (sourceId: string,
     dashboardDataRequest?: DashboardDataRequest, options?: Parameters<typeof customFetch>[1]): Promise<DashboardData> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<DashboardData>(getGetDashboardSourceDataUrl(sourceId),
+  return customFetch<DashboardData>(getGetDashboardSourceDataUrl(sourceId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(dashboardDataRequest)
   }
 );}
@@ -1897,6 +1852,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type GetDashboardSourceDataMutationVariables = {sourceId: string;data?: BodyType<DashboardDataRequest>}
 
     /**
+ * Returns a table (columns + rows); labelKey/valueKeys say which columns to chart. Missing options take their defaults.
  * @summary Data for one widget
  */
 export const useGetDashboardSourceData = <TError = ErrorType<void>,
@@ -1966,6 +1922,10 @@ export type ListDashboardsQueryResult = NonNullable<Awaited<ReturnType<typeof li
 export type ListDashboardsQueryError = ErrorType<unknown>
 
 
+/**
+ * template is the user's department template, else the organisation-wide one, else the built-in standard layout; widgets the user cannot access are removed from it. On the user's own dashboards such widgets stay, marked accessible=false.
+ * @summary The user's saved dashboards and the template that applies to them
+ */
 export function useListDashboards<TData = Awaited<ReturnType<typeof listDashboards>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboards>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1976,6 +1936,10 @@ export function useListDashboards<TData = Awaited<ReturnType<typeof listDashboar
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * template is the user's department template, else the organisation-wide one, else the built-in standard layout; widgets the user cannot access are removed from it. On the user's own dashboards such widgets stay, marked accessible=false.
+ * @summary The user's saved dashboards and the template that applies to them
+ */
 export function useListDashboards<TData = Awaited<ReturnType<typeof listDashboards>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboards>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1986,14 +1950,18 @@ export function useListDashboards<TData = Awaited<ReturnType<typeof listDashboar
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * template is the user's department template, else the organisation-wide one, else the built-in standard layout; widgets the user cannot access are removed from it. On the user's own dashboards such widgets stay, marked accessible=false.
+ * @summary The user's saved dashboards and the template that applies to them
+ */
 export function useListDashboards<TData = Awaited<ReturnType<typeof listDashboards>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboards>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * template is the user's department template, else the organisation-wide one, else the built-in standard layout; widgets the user cannot access are removed from it. On the user's own dashboards such widgets stay, marked accessible=false.
  * @summary The user's saved dashboards and the template that applies to them
  */
-
 export function useListDashboards<TData = Awaited<ReturnType<typeof listDashboards>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboards>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -2025,25 +1993,11 @@ export const getCreateDashboardUrl = () => {
  */
 export const createDashboard = async (dashboardInput: DashboardInput, options?: Parameters<typeof customFetch>[1]): Promise<Dashboard> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Dashboard>(getCreateDashboardUrl(),
+  return customFetch<Dashboard>(getCreateDashboardUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(dashboardInput)
   }
 );}
@@ -2086,9 +2040,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateDashboardMutationError = ErrorType<void>
     export type CreateDashboardMutationVariables = {data: BodyType<DashboardInput>}
 
-    /**
- * @summary Save a new dashboard (up to 10 per user; the first becomes the default)
- */
+    /** @summary Save a new dashboard (up to 10 per user; the first becomes the default) */
 export const useCreateDashboard = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDashboard>>, TError,CreateDashboardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2114,25 +2066,11 @@ export const getUpdateDashboardUrl = (dashboardId: string,) => {
 export const updateDashboard = async (dashboardId: string,
     dashboardUpdate: DashboardUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Dashboard> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Dashboard>(getUpdateDashboardUrl(dashboardId),
+  return customFetch<Dashboard>(getUpdateDashboardUrl(dashboardId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(dashboardUpdate)
   }
 );}
@@ -2175,9 +2113,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateDashboardMutationError = ErrorType<void>
     export type UpdateDashboardMutationVariables = {dashboardId: string;data: BodyType<DashboardUpdate>}
 
-    /**
- * @summary Rename, re-arrange or make default one of your dashboards
- */
+    /** @summary Rename, re-arrange or make default one of your dashboards */
 export const useUpdateDashboard = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDashboard>>, TError,UpdateDashboardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2249,9 +2185,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteDashboardMutationError = ErrorType<void>
     export type DeleteDashboardMutationVariables = {dashboardId: string}
 
-    /**
- * @summary Delete one of your dashboards
- */
+    /** @summary Delete one of your dashboards */
 export const useDeleteDashboard = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDashboard>>, TError,DeleteDashboardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2318,6 +2252,7 @@ export type ListDashboardTemplatesQueryResult = NonNullable<Awaited<ReturnType<t
 export type ListDashboardTemplatesQueryError = ErrorType<unknown>
 
 
+/** @summary Department dashboard templates (administrators and deputies) */
 export function useListDashboardTemplates<TData = Awaited<ReturnType<typeof listDashboardTemplates>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboardTemplates>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2328,6 +2263,7 @@ export function useListDashboardTemplates<TData = Awaited<ReturnType<typeof list
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Department dashboard templates (administrators and deputies) */
 export function useListDashboardTemplates<TData = Awaited<ReturnType<typeof listDashboardTemplates>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboardTemplates>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2338,14 +2274,12 @@ export function useListDashboardTemplates<TData = Awaited<ReturnType<typeof list
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Department dashboard templates (administrators and deputies) */
 export function useListDashboardTemplates<TData = Awaited<ReturnType<typeof listDashboardTemplates>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboardTemplates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Department dashboard templates (administrators and deputies)
- */
-
+/** @summary Department dashboard templates (administrators and deputies) */
 export function useListDashboardTemplates<TData = Awaited<ReturnType<typeof listDashboardTemplates>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDashboardTemplates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -2378,25 +2312,11 @@ export const getSaveDashboardTemplateUrl = (department: string,) => {
 export const saveDashboardTemplate = async (department: string,
     dashboardTemplateInput: DashboardTemplateInput, options?: Parameters<typeof customFetch>[1]): Promise<Dashboard> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Dashboard>(getSaveDashboardTemplateUrl(department),
+  return customFetch<Dashboard>(getSaveDashboardTemplateUrl(department),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(dashboardTemplateInput)
   }
 );}
@@ -2439,9 +2359,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SaveDashboardTemplateMutationError = ErrorType<void>
     export type SaveDashboardTemplateMutationVariables = {department: string;data: BodyType<DashboardTemplateInput>}
 
-    /**
- * @summary Create or replace a department's template ("*" = everyone without a department template)
- */
+    /** @summary Create or replace a department's template ("*" = everyone without a department template) */
 export const useSaveDashboardTemplate = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveDashboardTemplate>>, TError,SaveDashboardTemplateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2513,9 +2431,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteDashboardTemplateMutationError = ErrorType<void>
     export type DeleteDashboardTemplateMutationVariables = {department: string}
 
-    /**
- * @summary Remove a department's template
- */
+    /** @summary Remove a department's template */
 export const useDeleteDashboardTemplate = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDashboardTemplate>>, TError,DeleteDashboardTemplateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2582,6 +2498,7 @@ export type ListOrderDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type ListOrderDocumentsQueryError = ErrorType<void>
 
 
+/** @summary An order's documents, all revisions (newest first per type) */
 export function useListOrderDocuments<TData = Awaited<ReturnType<typeof listOrderDocuments>>, TError = ErrorType<void>>(
  orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrderDocuments>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2592,6 +2509,7 @@ export function useListOrderDocuments<TData = Awaited<ReturnType<typeof listOrde
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary An order's documents, all revisions (newest first per type) */
 export function useListOrderDocuments<TData = Awaited<ReturnType<typeof listOrderDocuments>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrderDocuments>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2602,14 +2520,12 @@ export function useListOrderDocuments<TData = Awaited<ReturnType<typeof listOrde
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary An order's documents, all revisions (newest first per type) */
 export function useListOrderDocuments<TData = Awaited<ReturnType<typeof listOrderDocuments>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrderDocuments>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary An order's documents, all revisions (newest first per type)
- */
-
+/** @summary An order's documents, all revisions (newest first per type) */
 export function useListOrderDocuments<TData = Awaited<ReturnType<typeof listOrderDocuments>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrderDocuments>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -2642,25 +2558,11 @@ export const getCreateOrderDocumentUrl = (orderId: string,) => {
 export const createOrderDocument = async (orderId: string,
     orderDocumentCreate: OrderDocumentCreate, options?: Parameters<typeof customFetch>[1]): Promise<OrderDocument> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<OrderDocument>(getCreateOrderDocumentUrl(orderId),
+  return customFetch<OrderDocument>(getCreateOrderDocumentUrl(orderId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(orderDocumentCreate)
   }
 );}
@@ -2703,9 +2605,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateOrderDocumentMutationError = ErrorType<void>
     export type CreateOrderDocumentMutationVariables = {orderId: string;data: BodyType<OrderDocumentCreate>}
 
-    /**
- * @summary Start a draft (or a new revision after approval) of a document type
- */
+    /** @summary Start a draft (or a new revision after approval) of a document type */
 export const useCreateOrderDocument = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrderDocument>>, TError,CreateOrderDocumentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2776,6 +2676,7 @@ export type GetOrderDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetOrderDocumentQueryError = ErrorType<void>
 
 
+/** @summary One document with its data (live for drafts, frozen for approved) */
 export function useGetOrderDocument<TData = Awaited<ReturnType<typeof getOrderDocument>>, TError = ErrorType<void>>(
  orderId: string,
     documentId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderDocument>>, TError, TData>> & Pick<
@@ -2787,6 +2688,7 @@ export function useGetOrderDocument<TData = Awaited<ReturnType<typeof getOrderDo
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary One document with its data (live for drafts, frozen for approved) */
 export function useGetOrderDocument<TData = Awaited<ReturnType<typeof getOrderDocument>>, TError = ErrorType<void>>(
  orderId: string,
     documentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderDocument>>, TError, TData>> & Pick<
@@ -2798,15 +2700,13 @@ export function useGetOrderDocument<TData = Awaited<ReturnType<typeof getOrderDo
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary One document with its data (live for drafts, frozen for approved) */
 export function useGetOrderDocument<TData = Awaited<ReturnType<typeof getOrderDocument>>, TError = ErrorType<void>>(
  orderId: string,
     documentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderDocument>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary One document with its data (live for drafts, frozen for approved)
- */
-
+/** @summary One document with its data (live for drafts, frozen for approved) */
 export function useGetOrderDocument<TData = Awaited<ReturnType<typeof getOrderDocument>>, TError = ErrorType<void>>(
  orderId: string,
     documentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderDocument>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
@@ -2842,25 +2742,11 @@ export const updateOrderDocument = async (orderId: string,
     documentId: string,
     orderDocumentSettingsUpdate: OrderDocumentSettingsUpdate, options?: Parameters<typeof customFetch>[1]): Promise<OrderDocument> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<OrderDocument>(getUpdateOrderDocumentUrl(orderId,documentId),
+  return customFetch<OrderDocument>(getUpdateOrderDocumentUrl(orderId,documentId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(orderDocumentSettingsUpdate)
   }
 );}
@@ -2903,9 +2789,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOrderDocumentMutationError = ErrorType<void>
     export type UpdateOrderDocumentMutationVariables = {orderId: string;documentId: string;data: BodyType<OrderDocumentSettingsUpdate>}
 
-    /**
- * @summary Edit a draft's settings (allowance, pieces per carton, texts)
- */
+    /** @summary Edit a draft's settings (allowance, pieces per carton, texts) */
 export const useUpdateOrderDocument = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOrderDocument>>, TError,UpdateOrderDocumentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2979,9 +2863,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SubmitOrderDocumentMutationError = ErrorType<void>
     export type SubmitOrderDocumentMutationVariables = {orderId: string;documentId: string}
 
-    /**
- * @summary Send a draft for approval
- */
+    /** @summary Send a draft for approval */
 export const useSubmitOrderDocument = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitOrderDocument>>, TError,SubmitOrderDocumentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -3009,25 +2891,11 @@ export const requestOrderDocumentChanges = async (orderId: string,
     documentId: string,
     documentReviewNote: DocumentReviewNote, options?: Parameters<typeof customFetch>[1]): Promise<OrderDocument> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<OrderDocument>(getRequestOrderDocumentChangesUrl(orderId,documentId),
+  return customFetch<OrderDocument>(getRequestOrderDocumentChangesUrl(orderId,documentId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(documentReviewNote)
   }
 );}
@@ -3070,9 +2938,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RequestOrderDocumentChangesMutationError = ErrorType<void>
     export type RequestOrderDocumentChangesMutationVariables = {orderId: string;documentId: string;data: BodyType<DocumentReviewNote>}
 
-    /**
- * @summary Send a document in review back with a note (approvers only)
- */
+    /** @summary Send a document in review back with a note (approvers only) */
 export const useRequestOrderDocumentChanges = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestOrderDocumentChanges>>, TError,RequestOrderDocumentChangesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -3101,25 +2967,11 @@ export const approveOrderDocument = async (orderId: string,
     documentId: string,
     documentApproval?: DocumentApproval, options?: Parameters<typeof customFetch>[1]): Promise<OrderDocument> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<OrderDocument>(getApproveOrderDocumentUrl(orderId,documentId),
+  return customFetch<OrderDocument>(getApproveOrderDocumentUrl(orderId,documentId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(documentApproval)
   }
 );}
@@ -3163,6 +3015,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApproveOrderDocumentMutationVariables = {orderId: string;documentId: string;data?: BodyType<DocumentApproval>}
 
     /**
+ * Approvers: administrators, deputies or the order's responsible merchandiser, holding the approve_documents permission, who did not prepare, edit or submit the document. Approval renders the final Excel and PDF, stores them with SHA-256 fingerprints and freezes the data; the document can never be changed or deleted afterwards. The previous approved revision becomes superseded.
  * @summary Approve and freeze a document (four-eyes)
  */
 export const useApproveOrderDocument = <TError = ErrorType<void>,
@@ -3193,25 +3046,11 @@ export const archiveOrderDocument = async (orderId: string,
     documentId: string,
     archiveRequest?: ArchiveRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<void>(getArchiveOrderDocumentUrl(orderId,documentId),
+  return customFetch<void>(getArchiveOrderDocumentUrl(orderId,documentId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(archiveRequest)
   }
 );}
@@ -3255,6 +3094,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ArchiveOrderDocumentMutationVariables = {orderId: string;documentId: string;data?: BodyType<ArchiveRequest>}
 
     /**
+ * Drafts and documents in review: anyone with Write access to merchandising. Approved or superseded documents: administrators only.
  * @summary Delete a document (moves it to the Bin)
  */
 export const useArchiveOrderDocument = <TError = ErrorType<void>,
@@ -3332,6 +3172,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RestoreOrderDocumentMutationVariables = {orderId: string;documentId: string}
 
     /**
+ * An approved document can only be restored by an administrator. If another revision is in progress a draft cannot be restored (409).
  * @summary Restore a document from the Bin
  */
 export const useRestoreOrderDocument = <TError = ErrorType<void>,
@@ -3408,6 +3249,7 @@ export type DownloadOrderDocumentFileQueryResult = NonNullable<Awaited<ReturnTyp
 export type DownloadOrderDocumentFileQueryError = ErrorType<unknown>
 
 
+/** @summary Download as Excel or PDF (drafts carry a DRAFT watermark; approved files are the stored originals) */
 export function useDownloadOrderDocumentFile<TData = Awaited<ReturnType<typeof downloadOrderDocumentFile>>, TError = ErrorType<unknown>>(
  orderId: string,
     documentId: string,
@@ -3420,6 +3262,7 @@ export function useDownloadOrderDocumentFile<TData = Awaited<ReturnType<typeof d
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Download as Excel or PDF (drafts carry a DRAFT watermark; approved files are the stored originals) */
 export function useDownloadOrderDocumentFile<TData = Awaited<ReturnType<typeof downloadOrderDocumentFile>>, TError = ErrorType<unknown>>(
  orderId: string,
     documentId: string,
@@ -3432,16 +3275,14 @@ export function useDownloadOrderDocumentFile<TData = Awaited<ReturnType<typeof d
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Download as Excel or PDF (drafts carry a DRAFT watermark; approved files are the stored originals) */
 export function useDownloadOrderDocumentFile<TData = Awaited<ReturnType<typeof downloadOrderDocumentFile>>, TError = ErrorType<unknown>>(
  orderId: string,
     documentId: string,
     format: 'xlsx' | 'pdf', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadOrderDocumentFile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Download as Excel or PDF (drafts carry a DRAFT watermark; approved files are the stored originals)
- */
-
+/** @summary Download as Excel or PDF (drafts carry a DRAFT watermark; approved files are the stored originals) */
 export function useDownloadOrderDocumentFile<TData = Awaited<ReturnType<typeof downloadOrderDocumentFile>>, TError = ErrorType<unknown>>(
  orderId: string,
     documentId: string,
@@ -3517,6 +3358,7 @@ export type ListDocumentsAwaitingApprovalQueryResult = NonNullable<Awaited<Retur
 export type ListDocumentsAwaitingApprovalQueryError = ErrorType<unknown>
 
 
+/** @summary Documents in review that the signed-in user may approve */
 export function useListDocumentsAwaitingApproval<TData = Awaited<ReturnType<typeof listDocumentsAwaitingApproval>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDocumentsAwaitingApproval>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3527,6 +3369,7 @@ export function useListDocumentsAwaitingApproval<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Documents in review that the signed-in user may approve */
 export function useListDocumentsAwaitingApproval<TData = Awaited<ReturnType<typeof listDocumentsAwaitingApproval>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDocumentsAwaitingApproval>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3537,14 +3380,12 @@ export function useListDocumentsAwaitingApproval<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Documents in review that the signed-in user may approve */
 export function useListDocumentsAwaitingApproval<TData = Awaited<ReturnType<typeof listDocumentsAwaitingApproval>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDocumentsAwaitingApproval>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Documents in review that the signed-in user may approve
- */
-
+/** @summary Documents in review that the signed-in user may approve */
 export function useListDocumentsAwaitingApproval<TData = Awaited<ReturnType<typeof listDocumentsAwaitingApproval>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDocumentsAwaitingApproval>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -3577,25 +3418,11 @@ export const getSetOrderResponsibleUrl = (orderId: string,) => {
 export const setOrderResponsible = async (orderId: string,
     orderResponsibleUpdate: OrderResponsibleUpdate, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<void>(getSetOrderResponsibleUrl(orderId),
+  return customFetch<void>(getSetOrderResponsibleUrl(orderId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(orderResponsibleUpdate)
   }
 );}
@@ -3638,9 +3465,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetOrderResponsibleMutationError = ErrorType<void>
     export type SetOrderResponsibleMutationVariables = {orderId: string;data: BodyType<OrderResponsibleUpdate>}
 
-    /**
- * @summary Set the order's responsible merchandiser (administrators and deputies)
- */
+    /** @summary Set the order's responsible merchandiser (administrators and deputies) */
 export const useSetOrderResponsible = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setOrderResponsible>>, TError,SetOrderResponsibleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -3707,6 +3532,7 @@ export type GetCompanyProfileQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetCompanyProfileQueryError = ErrorType<unknown>
 
 
+/** @summary Letterhead used on documents (administrators and deputies) */
 export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3717,6 +3543,7 @@ export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompan
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Letterhead used on documents (administrators and deputies) */
 export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3727,14 +3554,12 @@ export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompan
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Letterhead used on documents (administrators and deputies) */
 export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Letterhead used on documents (administrators and deputies)
- */
-
+/** @summary Letterhead used on documents (administrators and deputies) */
 export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -3766,25 +3591,11 @@ export const getSaveCompanyProfileUrl = () => {
  */
 export const saveCompanyProfile = async (companyProfile: CompanyProfile, options?: Parameters<typeof customFetch>[1]): Promise<CompanyProfile> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<CompanyProfile>(getSaveCompanyProfileUrl(),
+  return customFetch<CompanyProfile>(getSaveCompanyProfileUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(companyProfile)
   }
 );}
@@ -3827,9 +3638,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SaveCompanyProfileMutationError = ErrorType<unknown>
     export type SaveCompanyProfileMutationVariables = {data: BodyType<CompanyProfile>}
 
-    /**
- * @summary Update the letterhead (affects new drafts and approvals; approved documents keep theirs)
- */
+    /** @summary Update the letterhead (affects new drafts and approvals; approved documents keep theirs) */
 export const useSaveCompanyProfile = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCompanyProfile>>, TError,SaveCompanyProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -3896,6 +3705,7 @@ export type GetBuyersQueryResult = NonNullable<Awaited<ReturnType<typeof getBuye
 export type GetBuyersQueryError = ErrorType<unknown>
 
 
+/** @summary List buyers and their invoice abbreviations */
 export function useGetBuyers<TData = Awaited<ReturnType<typeof getBuyers>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuyers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3906,6 +3716,7 @@ export function useGetBuyers<TData = Awaited<ReturnType<typeof getBuyers>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List buyers and their invoice abbreviations */
 export function useGetBuyers<TData = Awaited<ReturnType<typeof getBuyers>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuyers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3916,14 +3727,12 @@ export function useGetBuyers<TData = Awaited<ReturnType<typeof getBuyers>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List buyers and their invoice abbreviations */
 export function useGetBuyers<TData = Awaited<ReturnType<typeof getBuyers>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuyers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List buyers and their invoice abbreviations
- */
-
+/** @summary List buyers and their invoice abbreviations */
 export function useGetBuyers<TData = Awaited<ReturnType<typeof getBuyers>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBuyers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -3997,6 +3806,7 @@ export type GetOrderBreakdownQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetOrderBreakdownQueryError = ErrorType<void>
 
 
+/** @summary Priced lines, colours and the colour x size grid for an order */
 export function useGetOrderBreakdown<TData = Awaited<ReturnType<typeof getOrderBreakdown>>, TError = ErrorType<void>>(
  orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderBreakdown>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4007,6 +3817,7 @@ export function useGetOrderBreakdown<TData = Awaited<ReturnType<typeof getOrderB
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Priced lines, colours and the colour x size grid for an order */
 export function useGetOrderBreakdown<TData = Awaited<ReturnType<typeof getOrderBreakdown>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderBreakdown>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4017,14 +3828,12 @@ export function useGetOrderBreakdown<TData = Awaited<ReturnType<typeof getOrderB
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Priced lines, colours and the colour x size grid for an order */
 export function useGetOrderBreakdown<TData = Awaited<ReturnType<typeof getOrderBreakdown>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderBreakdown>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Priced lines, colours and the colour x size grid for an order
- */
-
+/** @summary Priced lines, colours and the colour x size grid for an order */
 export function useGetOrderBreakdown<TData = Awaited<ReturnType<typeof getOrderBreakdown>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderBreakdown>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4098,6 +3907,7 @@ export type GetOrderFabricsQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetOrderFabricsQueryError = ErrorType<void>
 
 
+/** @summary Fabrics for an order */
 export function useGetOrderFabrics<TData = Awaited<ReturnType<typeof getOrderFabrics>>, TError = ErrorType<void>>(
  orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderFabrics>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4108,6 +3918,7 @@ export function useGetOrderFabrics<TData = Awaited<ReturnType<typeof getOrderFab
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Fabrics for an order */
 export function useGetOrderFabrics<TData = Awaited<ReturnType<typeof getOrderFabrics>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderFabrics>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4118,14 +3929,12 @@ export function useGetOrderFabrics<TData = Awaited<ReturnType<typeof getOrderFab
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Fabrics for an order */
 export function useGetOrderFabrics<TData = Awaited<ReturnType<typeof getOrderFabrics>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderFabrics>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Fabrics for an order
- */
-
+/** @summary Fabrics for an order */
 export function useGetOrderFabrics<TData = Awaited<ReturnType<typeof getOrderFabrics>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderFabrics>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4199,6 +4008,7 @@ export type GetOrderTrimsQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetOrderTrimsQueryError = ErrorType<void>
 
 
+/** @summary Trims and accessories for an order */
 export function useGetOrderTrims<TData = Awaited<ReturnType<typeof getOrderTrims>>, TError = ErrorType<void>>(
  orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderTrims>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4209,6 +4019,7 @@ export function useGetOrderTrims<TData = Awaited<ReturnType<typeof getOrderTrims
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Trims and accessories for an order */
 export function useGetOrderTrims<TData = Awaited<ReturnType<typeof getOrderTrims>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderTrims>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4219,14 +4030,12 @@ export function useGetOrderTrims<TData = Awaited<ReturnType<typeof getOrderTrims
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Trims and accessories for an order */
 export function useGetOrderTrims<TData = Awaited<ReturnType<typeof getOrderTrims>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderTrims>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Trims and accessories for an order
- */
-
+/** @summary Trims and accessories for an order */
 export function useGetOrderTrims<TData = Awaited<ReturnType<typeof getOrderTrims>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderTrims>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4300,6 +4109,7 @@ export type GetOrderEmailsQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetOrderEmailsQueryError = ErrorType<void>
 
 
+/** @summary Emails linked to an order, newest first, with attachment metadata */
 export function useGetOrderEmails<TData = Awaited<ReturnType<typeof getOrderEmails>>, TError = ErrorType<void>>(
  orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderEmails>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4310,6 +4120,7 @@ export function useGetOrderEmails<TData = Awaited<ReturnType<typeof getOrderEmai
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Emails linked to an order, newest first, with attachment metadata */
 export function useGetOrderEmails<TData = Awaited<ReturnType<typeof getOrderEmails>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderEmails>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4320,14 +4131,12 @@ export function useGetOrderEmails<TData = Awaited<ReturnType<typeof getOrderEmai
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Emails linked to an order, newest first, with attachment metadata */
 export function useGetOrderEmails<TData = Awaited<ReturnType<typeof getOrderEmails>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderEmails>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Emails linked to an order, newest first, with attachment metadata
- */
-
+/** @summary Emails linked to an order, newest first, with attachment metadata */
 export function useGetOrderEmails<TData = Awaited<ReturnType<typeof getOrderEmails>>, TError = ErrorType<void>>(
  orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderEmails>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4361,25 +4170,11 @@ export const getUploadOrderEmailUrl = (orderId: string,) => {
 export const uploadOrderEmail = async (orderId: string,
     emailUpload: EmailUpload, options?: Parameters<typeof customFetch>[1]): Promise<EmailUploadResult> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<EmailUploadResult>(getUploadOrderEmailUrl(orderId),
+  return customFetch<EmailUploadResult>(getUploadOrderEmailUrl(orderId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(emailUpload)
   }
 );}
@@ -4423,6 +4218,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UploadOrderEmailMutationVariables = {orderId: string;data: BodyType<EmailUpload>}
 
     /**
+ * For an email that did not reach orders@ (or was not matched). The email is linked to this order and the order is rebuilt from all its emails in date order (PO and trims sheets applied). Maximum 25 MB.
  * @summary Add an email to an order by uploading it (.eml)
  */
 export const useUploadOrderEmail = <TError = ErrorType<void>,
@@ -4453,25 +4249,11 @@ export const archiveOrderEmail = async (orderId: string,
     emailId: string,
     archiveRequest?: ArchiveRequest, options?: Parameters<typeof customFetch>[1]): Promise<RebuildReport> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<RebuildReport>(getArchiveOrderEmailUrl(orderId,emailId),
+  return customFetch<RebuildReport>(getArchiveOrderEmailUrl(orderId,emailId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(archiveRequest)
   }
 );}
@@ -4515,6 +4297,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ArchiveOrderEmailMutationVariables = {orderId: string;emailId: string;data?: BodyType<ArchiveRequest>}
 
     /**
+ * Data that came only from this email (sizes, trims, lines...) is cleared and the remaining emails are applied again in date order. Values typed in by hand are kept.
  * @summary Remove an email from an order (moves it to the Bin) and rebuild the order
  */
 export const useArchiveOrderEmail = <TError = ErrorType<void>,
@@ -4590,9 +4373,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RestoreOrderEmailMutationError = ErrorType<void>
     export type RestoreOrderEmailMutationVariables = {orderId: string;emailId: string}
 
-    /**
- * @summary Put a removed email back on the order (or confirm a needs-review one) and rebuild the order
- */
+    /** @summary Put a removed email back on the order (or confirm a needs-review one) and rebuild the order */
 export const useRestoreOrderEmail = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreOrderEmail>>, TError,RestoreOrderEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -4663,6 +4444,7 @@ export type GetOrderEmailQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetOrderEmailQueryError = ErrorType<void>
 
 
+/** @summary One linked email with its plain-text body */
 export function useGetOrderEmail<TData = Awaited<ReturnType<typeof getOrderEmail>>, TError = ErrorType<void>>(
  orderId: string,
     emailId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderEmail>>, TError, TData>> & Pick<
@@ -4674,6 +4456,7 @@ export function useGetOrderEmail<TData = Awaited<ReturnType<typeof getOrderEmail
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary One linked email with its plain-text body */
 export function useGetOrderEmail<TData = Awaited<ReturnType<typeof getOrderEmail>>, TError = ErrorType<void>>(
  orderId: string,
     emailId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderEmail>>, TError, TData>> & Pick<
@@ -4685,15 +4468,13 @@ export function useGetOrderEmail<TData = Awaited<ReturnType<typeof getOrderEmail
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary One linked email with its plain-text body */
 export function useGetOrderEmail<TData = Awaited<ReturnType<typeof getOrderEmail>>, TError = ErrorType<void>>(
  orderId: string,
     emailId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary One linked email with its plain-text body
- */
-
+/** @summary One linked email with its plain-text body */
 export function useGetOrderEmail<TData = Awaited<ReturnType<typeof getOrderEmail>>, TError = ErrorType<void>>(
  orderId: string,
     emailId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrderEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
@@ -4729,25 +4510,11 @@ export const updateOrderEmail = async (orderId: string,
     emailId: string,
     orderEmailUpdate: OrderEmailUpdate, options?: Parameters<typeof customFetch>[1]): Promise<OrderEmail> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<OrderEmail>(getUpdateOrderEmailUrl(orderId,emailId),
+  return customFetch<OrderEmail>(getUpdateOrderEmailUrl(orderId,emailId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(orderEmailUpdate)
   }
 );}
@@ -4790,9 +4557,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOrderEmailMutationError = ErrorType<void>
     export type UpdateOrderEmailMutationVariables = {orderId: string;emailId: string;data: BodyType<OrderEmailUpdate>}
 
-    /**
- * @summary Confirm or ignore an email link, or correct its category
- */
+    /** @summary Confirm or ignore an email link, or correct its category */
 export const useUpdateOrderEmail = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOrderEmail>>, TError,UpdateOrderEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -4867,6 +4632,7 @@ export type DownloadOrderEmailAttachmentQueryResult = NonNullable<Awaited<Return
 export type DownloadOrderEmailAttachmentQueryError = ErrorType<void>
 
 
+/** @summary Download an attachment of a linked email */
 export function useDownloadOrderEmailAttachment<TData = Awaited<ReturnType<typeof downloadOrderEmailAttachment>>, TError = ErrorType<void>>(
  orderId: string,
     emailId: string,
@@ -4879,6 +4645,7 @@ export function useDownloadOrderEmailAttachment<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Download an attachment of a linked email */
 export function useDownloadOrderEmailAttachment<TData = Awaited<ReturnType<typeof downloadOrderEmailAttachment>>, TError = ErrorType<void>>(
  orderId: string,
     emailId: string,
@@ -4891,16 +4658,14 @@ export function useDownloadOrderEmailAttachment<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Download an attachment of a linked email */
 export function useDownloadOrderEmailAttachment<TData = Awaited<ReturnType<typeof downloadOrderEmailAttachment>>, TError = ErrorType<void>>(
  orderId: string,
     emailId: string,
     attachmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadOrderEmailAttachment>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Download an attachment of a linked email
- */
-
+/** @summary Download an attachment of a linked email */
 export function useDownloadOrderEmailAttachment<TData = Awaited<ReturnType<typeof downloadOrderEmailAttachment>>, TError = ErrorType<void>>(
  orderId: string,
     emailId: string,
@@ -4976,6 +4741,7 @@ export type GetInvoiceCounterQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetInvoiceCounterQueryError = ErrorType<void>
 
 
+/** @summary Current BK invoice counter (admins only) */
 export function useGetInvoiceCounter<TData = Awaited<ReturnType<typeof getInvoiceCounter>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceCounter>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4986,6 +4752,7 @@ export function useGetInvoiceCounter<TData = Awaited<ReturnType<typeof getInvoic
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Current BK invoice counter (admins only) */
 export function useGetInvoiceCounter<TData = Awaited<ReturnType<typeof getInvoiceCounter>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceCounter>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4996,14 +4763,12 @@ export function useGetInvoiceCounter<TData = Awaited<ReturnType<typeof getInvoic
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Current BK invoice counter (admins only) */
 export function useGetInvoiceCounter<TData = Awaited<ReturnType<typeof getInvoiceCounter>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceCounter>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Current BK invoice counter (admins only)
- */
-
+/** @summary Current BK invoice counter (admins only) */
 export function useGetInvoiceCounter<TData = Awaited<ReturnType<typeof getInvoiceCounter>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceCounter>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5036,25 +4801,11 @@ export const getSetInvoiceCounterUrl = () => {
  */
 export const setInvoiceCounter = async (invoiceCounterUpdate: InvoiceCounterUpdate, options?: Parameters<typeof customFetch>[1]): Promise<InvoiceCounter> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<InvoiceCounter>(getSetInvoiceCounterUrl(),
+  return customFetch<InvoiceCounter>(getSetInvoiceCounterUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invoiceCounterUpdate)
   }
 );}
@@ -5098,6 +4849,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetInvoiceCounterMutationVariables = {data: BodyType<InvoiceCounterUpdate>}
 
     /**
+ * The next new order gets lastNumber + 1. Cannot go below the highest invoice number already on an order.
  * @summary Set the last-used BK invoice number (admins only)
  */
 export const useSetInvoiceCounter = <TError = ErrorType<void>,
@@ -5126,25 +4878,11 @@ export const getSetOrderInvoiceNumberUrl = (orderId: string,) => {
 export const setOrderInvoiceNumber = async (orderId: string,
     orderInvoiceUpdate: OrderInvoiceUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Order> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Order>(getSetOrderInvoiceNumberUrl(orderId),
+  return customFetch<Order>(getSetOrderInvoiceNumberUrl(orderId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(orderInvoiceUpdate)
   }
 );}
@@ -5188,6 +4926,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetOrderInvoiceNumberMutationVariables = {orderId: string;data: BodyType<OrderInvoiceUpdate>}
 
     /**
+ * Rebuilds the reference with the buyer's abbreviation and the year the PO was received. Does not move the counter.
  * @summary Overwrite one order's BK invoice number (admins only)
  */
 export const useSetOrderInvoiceNumber = <TError = ErrorType<void>,
@@ -5256,6 +4995,7 @@ export type ListBinQueryResult = NonNullable<Awaited<ReturnType<typeof listBin>>
 export type ListBinQueryError = ErrorType<unknown>
 
 
+/** @summary Everything in the Bin, newest first */
 export function useListBin<TData = Awaited<ReturnType<typeof listBin>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBin>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -5266,6 +5006,7 @@ export function useListBin<TData = Awaited<ReturnType<typeof listBin>>, TError =
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Everything in the Bin, newest first */
 export function useListBin<TData = Awaited<ReturnType<typeof listBin>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBin>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -5276,14 +5017,12 @@ export function useListBin<TData = Awaited<ReturnType<typeof listBin>>, TError =
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Everything in the Bin, newest first */
 export function useListBin<TData = Awaited<ReturnType<typeof listBin>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Everything in the Bin, newest first
- */
-
+/** @summary Everything in the Bin, newest first */
 export function useListBin<TData = Awaited<ReturnType<typeof listBin>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5368,6 +5107,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PurgeBinItemMutationVariables = {kind: BinItemKind;orderId: string;itemId: string}
 
     /**
+ * Removes the item and its stored files for good. Purging an order also removes its lines, files, documents and the emails that belong only to it; its BK invoice number is retired and never reused.
  * @summary Permanently delete one item from the Bin (administrators only)
  */
 export const usePurgeBinItem = <TError = ErrorType<void>,
@@ -5436,6 +5176,7 @@ export type ListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listUse
 export type ListUsersQueryError = ErrorType<void>
 
 
+/** @summary Everyone who has signed in, pending first (administrator and deputy only) */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -5446,6 +5187,7 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Everyone who has signed in, pending first (administrator and deputy only) */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -5456,14 +5198,12 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Everyone who has signed in, pending first (administrator and deputy only) */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Everyone who has signed in, pending first (administrator and deputy only)
- */
-
+/** @summary Everyone who has signed in, pending first (administrator and deputy only) */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5537,6 +5277,7 @@ export type GetAccessTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetAccessTemplatesQueryError = ErrorType<void>
 
 
+/** @summary Suggested access per department (starting points; never applied automatically) */
 export function useGetAccessTemplates<TData = Awaited<ReturnType<typeof getAccessTemplates>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccessTemplates>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -5547,6 +5288,7 @@ export function useGetAccessTemplates<TData = Awaited<ReturnType<typeof getAcces
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Suggested access per department (starting points; never applied automatically) */
 export function useGetAccessTemplates<TData = Awaited<ReturnType<typeof getAccessTemplates>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccessTemplates>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -5557,14 +5299,12 @@ export function useGetAccessTemplates<TData = Awaited<ReturnType<typeof getAcces
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Suggested access per department (starting points; never applied automatically) */
 export function useGetAccessTemplates<TData = Awaited<ReturnType<typeof getAccessTemplates>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccessTemplates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Suggested access per department (starting points; never applied automatically)
- */
-
+/** @summary Suggested access per department (starting points; never applied automatically) */
 export function useGetAccessTemplates<TData = Awaited<ReturnType<typeof getAccessTemplates>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccessTemplates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5598,25 +5338,11 @@ export const getUpdateUserAccessUrl = (userId: string,) => {
 export const updateUserAccess = async (userId: string,
     userAccessUpdate: UserAccessUpdate, options?: Parameters<typeof customFetch>[1]): Promise<UserAccount> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<UserAccount>(getUpdateUserAccessUrl(userId),
+  return customFetch<UserAccount>(getUpdateUserAccessUrl(userId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(userAccessUpdate)
   }
 );}
@@ -5660,6 +5386,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateUserAccessMutationVariables = {userId: string;data: BodyType<UserAccessUpdate>}
 
     /**
+ * Fields left out are unchanged. `areas` sets only the areas given; `permissions` replaces the whole list. You cannot change your own access or the administrator's; only the administrator can change the deputy. Every change is logged.
  * @summary Approve or disable a user, set their department, area access and special permissions
  */
 export const useUpdateUserAccess = <TError = ErrorType<void>,
@@ -5688,25 +5415,11 @@ export const getSetUserRoleUrl = (userId: string,) => {
 export const setUserRole = async (userId: string,
     userRoleUpdate: UserRoleUpdate, options?: Parameters<typeof customFetch>[1]): Promise<UserAccount> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<UserAccount>(getSetUserRoleUrl(userId),
+  return customFetch<UserAccount>(getSetUserRoleUrl(userId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(userRoleUpdate)
   }
 );}
@@ -5750,6 +5463,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetUserRoleMutationVariables = {userId: string;data: BodyType<UserRoleUpdate>}
 
     /**
+ * Up to 2 administrators and 2 deputies. An administrator can promote an approved user to administrator or deputy, or demote a deputy. Nobody can change another administrator; an administrator can step down themselves (role deputy or user) only while another administrator remains.
  * @summary Change a user's role (administrators only)
  */
 export const useSetUserRole = <TError = ErrorType<void>,
@@ -5778,25 +5492,11 @@ export const getTransferAdminUrl = (userId: string,) => {
 export const transferAdmin = async (userId: string,
     transferAdminRequest: TransferAdminRequest, options?: Parameters<typeof customFetch>[1]): Promise<UserAccount> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<UserAccount>(getTransferAdminUrl(userId),
+  return customFetch<UserAccount>(getTransferAdminUrl(userId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(transferAdminRequest)
   }
 );}
@@ -5840,6 +5540,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TransferAdminMutationVariables = {userId: string;data: BodyType<TransferAdminRequest>}
 
     /**
+ * Same as setting role admin. The acting administrator keeps their role.
  * @summary Make an approved user an administrator (administrators only; up to 2)
  */
 export const useTransferAdmin = <TError = ErrorType<void>,
@@ -5915,6 +5616,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReapplyOrderEmailsMutationVariables = {orderId: string}
 
     /**
+ * Re-reads each email matched to the order, corrects its original date (e.g. the buyer's date inside a manual forward) and applies its PO and trims sheets again from oldest to newest, so the latest email wins. Staff edits to the same fields are overwritten; everything is logged.
  * @summary Re-apply an order's stored emails in their original date order (admins only)
  */
 export const useReapplyOrderEmails = <TError = ErrorType<void>,
@@ -5942,25 +5644,11 @@ export const getRunEmailIntakeUrl = () => {
  */
 export const runEmailIntake = async (intakeRunRequest: IntakeRunRequest, options?: Parameters<typeof customFetch>[1]): Promise<IntakeRunSummary> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<IntakeRunSummary>(getRunEmailIntakeUrl(),
+  return customFetch<IntakeRunSummary>(getRunEmailIntakeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(intakeRunRequest)
   }
 );}
@@ -6004,6 +5692,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RunEmailIntakeMutationVariables = {data: BodyType<IntakeRunRequest>}
 
     /**
+ * Reads the mailbox read-only, stores emails about allow-listed POs (INTAKE_PO_ALLOWLIST, or every PO when it is "*") that reached the mailbox on or after INTAKE_START_DATE, with their attachments, creates the order for a new PO that arrives with its PO sheet, and applies PO and trims sheets to the order (later email wins). With dryRun nothing is written.
  * @summary Read new mail from the orders mailbox now (admins only)
  */
 export const useRunEmailIntake = <TError = ErrorType<void>,
@@ -6079,6 +5768,7 @@ export type GetWorkItemsQueryResult = NonNullable<Awaited<ReturnType<typeof getW
 export type GetWorkItemsQueryError = ErrorType<unknown>
 
 
+/** @summary List department work items */
 export function useGetWorkItems<TData = Awaited<ReturnType<typeof getWorkItems>>, TError = ErrorType<unknown>>(
  params: undefined |  GetWorkItemsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkItems>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -6089,6 +5779,7 @@ export function useGetWorkItems<TData = Awaited<ReturnType<typeof getWorkItems>>
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List department work items */
 export function useGetWorkItems<TData = Awaited<ReturnType<typeof getWorkItems>>, TError = ErrorType<unknown>>(
  params?: GetWorkItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkItems>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -6099,14 +5790,12 @@ export function useGetWorkItems<TData = Awaited<ReturnType<typeof getWorkItems>>
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List department work items */
 export function useGetWorkItems<TData = Awaited<ReturnType<typeof getWorkItems>>, TError = ErrorType<unknown>>(
  params?: GetWorkItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkItems>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List department work items
- */
-
+/** @summary List department work items */
 export function useGetWorkItems<TData = Awaited<ReturnType<typeof getWorkItems>>, TError = ErrorType<unknown>>(
  params?: GetWorkItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkItems>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -6139,25 +5828,11 @@ export const getUpdateWorkItemUrl = (workItemId: string,) => {
 export const updateWorkItem = async (workItemId: string,
     workItemUpdate: WorkItemUpdate, options?: Parameters<typeof customFetch>[1]): Promise<WorkItem> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<WorkItem>(getUpdateWorkItemUrl(workItemId),
+  return customFetch<WorkItem>(getUpdateWorkItemUrl(workItemId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(workItemUpdate)
   }
 );}
@@ -6200,9 +5875,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateWorkItemMutationError = ErrorType<void>
     export type UpdateWorkItemMutationVariables = {workItemId: string;data: BodyType<WorkItemUpdate>}
 
-    /**
- * @summary Update a work item
- */
+    /** @summary Update a work item */
 export const useUpdateWorkItem = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkItem>>, TError,UpdateWorkItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -6269,6 +5942,7 @@ export type GetMaterialsQueryResult = NonNullable<Awaited<ReturnType<typeof getM
 export type GetMaterialsQueryError = ErrorType<unknown>
 
 
+/** @summary List received material lots */
 export function useGetMaterials<TData = Awaited<ReturnType<typeof getMaterials>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMaterials>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -6279,6 +5953,7 @@ export function useGetMaterials<TData = Awaited<ReturnType<typeof getMaterials>>
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List received material lots */
 export function useGetMaterials<TData = Awaited<ReturnType<typeof getMaterials>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMaterials>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -6289,14 +5964,12 @@ export function useGetMaterials<TData = Awaited<ReturnType<typeof getMaterials>>
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List received material lots */
 export function useGetMaterials<TData = Awaited<ReturnType<typeof getMaterials>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMaterials>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List received material lots
- */
-
+/** @summary List received material lots */
 export function useGetMaterials<TData = Awaited<ReturnType<typeof getMaterials>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMaterials>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -6328,25 +6001,11 @@ export const getCreateMaterialLotUrl = () => {
  */
 export const createMaterialLot = async (materialLotInput: MaterialLotInput, options?: Parameters<typeof customFetch>[1]): Promise<MaterialLot> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<MaterialLot>(getCreateMaterialLotUrl(),
+  return customFetch<MaterialLot>(getCreateMaterialLotUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(materialLotInput)
   }
 );}
@@ -6389,9 +6048,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateMaterialLotMutationError = ErrorType<unknown>
     export type CreateMaterialLotMutationVariables = {data: BodyType<MaterialLotInput>}
 
-    /**
- * @summary Record a material receipt
- */
+    /** @summary Record a material receipt */
 export const useCreateMaterialLot = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMaterialLot>>, TError,CreateMaterialLotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -6458,6 +6115,7 @@ export type GetInspectionsQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetInspectionsQueryError = ErrorType<unknown>
 
 
+/** @summary List material inspections */
 export function useGetInspections<TData = Awaited<ReturnType<typeof getInspections>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInspections>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -6468,6 +6126,7 @@ export function useGetInspections<TData = Awaited<ReturnType<typeof getInspectio
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List material inspections */
 export function useGetInspections<TData = Awaited<ReturnType<typeof getInspections>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInspections>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -6478,14 +6137,12 @@ export function useGetInspections<TData = Awaited<ReturnType<typeof getInspectio
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List material inspections */
 export function useGetInspections<TData = Awaited<ReturnType<typeof getInspections>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInspections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List material inspections
- */
-
+/** @summary List material inspections */
 export function useGetInspections<TData = Awaited<ReturnType<typeof getInspections>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInspections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -6517,25 +6174,11 @@ export const getCreateInspectionUrl = () => {
  */
 export const createInspection = async (inspectionInput: InspectionInput, options?: Parameters<typeof customFetch>[1]): Promise<Inspection> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Inspection>(getCreateInspectionUrl(),
+  return customFetch<Inspection>(getCreateInspectionUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(inspectionInput)
   }
 );}
@@ -6578,9 +6221,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateInspectionMutationError = ErrorType<void>
     export type CreateInspectionMutationVariables = {data: BodyType<InspectionInput>}
 
-    /**
- * @summary Record a material inspection
- */
+    /** @summary Record a material inspection */
 export const useCreateInspection = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInspection>>, TError,CreateInspectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
