@@ -8,6 +8,6 @@
 import type { OrderStatus } from './orderStatus';
 
 export type GetOrdersParams = {
-search?: string;
-status?: OrderStatus;
+  search?: string;
+  status?: OrderStatus;
 };

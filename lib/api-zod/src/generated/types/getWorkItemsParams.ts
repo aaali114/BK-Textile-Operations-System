@@ -9,6 +9,6 @@ import type { Department } from './department';
 import type { WorkItemStatus } from './workItemStatus';
 
 export type GetWorkItemsParams = {
-department?: Department;
-status?: WorkItemStatus;
+  department?: Department;
+  status?: WorkItemStatus;
 };

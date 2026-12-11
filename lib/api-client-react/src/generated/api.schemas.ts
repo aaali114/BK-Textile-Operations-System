@@ -1531,12 +1531,12 @@ export interface DashboardSummary {
 }
 
 export type GetOrdersParams = {
-search?: string;
-status?: OrderStatus;
+  search?: string;
+  status?: OrderStatus;
 };
 
 export type GetWorkItemsParams = {
-department?: Department;
-status?: WorkItemStatus;
+  department?: Department;
+  status?: WorkItemStatus;
 };
 
