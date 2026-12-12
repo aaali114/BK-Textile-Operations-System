@@ -3,9 +3,10 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 import type { EmailAttachmentExtractStatus } from './emailAttachmentExtractStatus';
+import type { EmailAttachmentRisk } from './emailAttachmentRisk';
 
 export interface EmailAttachment {
   id: string;
@@ -19,4 +20,6 @@ export interface EmailAttachment {
      * @nullable
      */
   orderFileId: string | null;
+  /** macro: an Office file that can carry macros (warn: open with macros disabled). executable: a program or script; downloading is refused. */
+  risk?: EmailAttachmentRisk;
 }

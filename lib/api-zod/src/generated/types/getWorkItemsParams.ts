@@ -3,12 +3,12 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 import type { Department } from './department';
 import type { WorkItemStatus } from './workItemStatus';
 
 export type GetWorkItemsParams = {
-department?: Department;
-status?: WorkItemStatus;
+  department?: Department;
+  status?: WorkItemStatus;
 };

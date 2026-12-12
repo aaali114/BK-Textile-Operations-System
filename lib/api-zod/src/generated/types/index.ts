@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 
 export * from './accessLevel';
@@ -18,6 +18,7 @@ export * from './attentionItemSeverity';
 export * from './binItem';
 export * from './binItemKind';
 export * from './buyer';
+export * from './buyerDomainsUpdate';
 export * from './colourway';
 export * from './companyProfile';
 export * from './currentUser';
@@ -53,16 +54,26 @@ export * from './documentSectionPackingRowsItem';
 export * from './documentSectionTotals';
 export * from './documentStatus';
 export * from './documentType';
+export * from './downloadLogEntry';
+export * from './downloadLogEntryKind';
 export * from './emailAttachment';
 export * from './emailAttachmentExtractStatus';
+export * from './emailAttachmentRisk';
 export * from './emailCategory';
 export * from './emailMatchMethod';
 export * from './emailMatchStatus';
 export * from './emailUpload';
 export * from './emailUploadResult';
+export * from './getDownloadLogParams';
 export * from './getOrdersParams';
 export * from './getWorkItemsParams';
 export * from './healthStatus';
+export * from './heldEmail';
+export * from './heldEmailDetail';
+export * from './heldEmailDetailAttachmentsItem';
+export * from './heldEmailReject';
+export * from './heldEmailRelease';
+export * from './heldStatus';
 export * from './inspection';
 export * from './inspectionInput';
 export * from './inspectionResult';
@@ -75,6 +86,7 @@ export * from './intakeRunRequest';
 export * from './intakeRunSummary';
 export * from './invoiceCounter';
 export * from './invoiceCounterUpdate';
+export * from './listHeldEmailsParams';
 export * from './materialLot';
 export * from './materialLotInput';
 export * from './materialStatus';

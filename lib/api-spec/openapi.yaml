@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.11.0
+  version: 0.12.0
   description: B.K. Textile operations API
 servers:
   - url: /api
@@ -28,6 +28,8 @@ tags:
     description: Source emails and attachments linked to an order
   - name: bin
     description: "The Bin: deleted orders, files, emails and documents. Restorable; only an administrator can empty it"
+  - name: intake-review
+    description: "Emails from senders that are not trusted, held for a person to release or reject"
   - name: admin
     description: Restricted operations (ADMIN_USER_IDS only)
   - name: work
@@ -1105,6 +1107,135 @@ paths:
               schema: { $ref: "#/components/schemas/ReapplyReport" }
         "403": { description: Not an admin }
         "404": { description: Order not found }
+  /intake/held:
+    get:
+      operationId: listHeldEmails
+      tags: [intake-review]
+      summary: Emails held for review because the sender is not trusted (newest first)
+      description: >-
+        An email from a sender that is not on a buyer's email domain (or a
+        trusted domain), or that the mail server reports as forged, never
+        creates an order on its own. It waits here until a person releases or
+        rejects it.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/HeldStatus" }
+      responses:
+        "200":
+          description: Held emails
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/HeldEmail" }
+  /intake/held/{heldId}:
+    get:
+      operationId: getHeldEmail
+      tags: [intake-review]
+      summary: One held email with its text, attachment names and authenticity results
+      parameters:
+        - name: heldId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Held email
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HeldEmailDetail" }
+        "404": { description: Not found }
+  /intake/held/{heldId}/release:
+    post:
+      operationId: releaseHeldEmail
+      tags: [intake-review]
+      summary: Process a held email as if the sender were trusted (creates its order and BK invoice)
+      description: >-
+        With dryRun true, shows what would happen without changing anything.
+        Needs merchandising Write and the commercial edit permission.
+      parameters:
+        - name: heldId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HeldEmailRelease" }
+      responses:
+        "200":
+          description: What processing it did (or would do)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/IntakeRunSummary" }
+        "404": { description: Not found }
+        "409": { description: "Already released or rejected, or it could not be stored" }
+  /intake/held/{heldId}/reject:
+    post:
+      operationId: rejectHeldEmail
+      tags: [intake-review]
+      summary: Reject a held email (kept on record; nothing changes)
+      parameters:
+        - name: heldId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HeldEmailReject" }
+      responses:
+        "200":
+          description: The held email, now rejected
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HeldEmail" }
+        "404": { description: Not found }
+        "409": { description: Already released or rejected }
+  /admin/buyers/{buyerId}/domains:
+    put:
+      operationId: setBuyerDomains
+      tags: [admin]
+      summary: Set a buyer's email domains (mail from them may change orders automatically)
+      parameters:
+        - name: buyerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BuyerDomainsUpdate" }
+      responses:
+        "200":
+          description: The buyer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Buyer" }
+        "400": { description: Not a valid domain }
+        "404": { description: Buyer not found }
+  /admin/download-log:
+    get:
+      operationId: getDownloadLog
+      tags: [admin]
+      summary: Who downloaded or opened which file, newest first (administrators and deputies)
+      parameters:
+        - { name: orderId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: userId, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000 } }
+      responses:
+        "200":
+          description: Download log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DownloadLogEntry" }
   /admin/intake/run:
     post:
       operationId: runEmailIntake
@@ -1359,6 +1490,10 @@ components:
       type: object
       description: The buyer and BK invoice cannot be changed here (invoice changes go through the admin endpoint).
       properties:
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+          description: "The order's updatedAt as the screen loaded it. If someone saved in between, the update is refused with 409 code edit_conflict (and the current order) instead of overwriting their change."
         pcsPerCarton: { type: ["integer", "null"], minimum: 1, maximum: 10000 }
         garmentDescription: { type: ["string", "null"], maxLength: 300 }
         poIssueDate: { type: ["string", "null"], format: date }
@@ -1945,6 +2080,10 @@ components:
         isInline: { type: boolean }
         extractStatus: { type: string, enum: [pending, extracted, failed, not_applicable] }
         orderFileId: { type: ["string", "null"], format: uuid, description: Set when the attachment was promoted into the order's files }
+        risk:
+          type: string
+          enum: [none, macro, executable]
+          description: "macro: an Office file that can carry macros (warn: open with macros disabled). executable: a program or script; downloading is refused."
     OrderEmail:
       type: object
       required: [id, subject, fromAddress, fromName, sentAt, receivedAt, category, parseStatus, matchStatus, matchMethod, matchReason, matchedAt, attachments]
@@ -2079,6 +2218,74 @@ components:
         reason: { type: ["string", "null"] }
         canRestore: { type: boolean }
         canPurge: { type: boolean, description: Only administrators can empty the Bin }
+    HeldStatus:
+      type: string
+      enum: [held, released, rejected]
+    HeldEmail:
+      type: object
+      required: [id, subject, fromAddress, sentAt, receivedAt, reason, poNumbers, status, reviewedBy, reviewedAt, reviewNote, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        subject: { type: string }
+        fromAddress: { type: string }
+        sentAt: { type: ["string", "null"], format: date-time }
+        receivedAt: { type: string, format: date-time }
+        reason: { type: string, description: Why it was held }
+        poNumbers: { type: array, items: { type: string }, description: POs it would create orders for }
+        status: { $ref: "#/components/schemas/HeldStatus" }
+        reviewedBy: { type: ["string", "null"] }
+        reviewedAt: { type: ["string", "null"], format: date-time }
+        reviewNote: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    HeldEmailDetail:
+      allOf:
+        - $ref: "#/components/schemas/HeldEmail"
+        - type: object
+          required: [toAddresses, ccAddresses, bodyText, attachments, authResults]
+          properties:
+            toAddresses: { type: array, items: { type: string } }
+            ccAddresses: { type: array, items: { type: string } }
+            bodyText: { type: string, description: Plain text only. Render as text, never as HTML. }
+            attachments:
+              type: array
+              items:
+                type: object
+                required: [filename, contentType, sizeBytes]
+                properties:
+                  filename: { type: string }
+                  contentType: { type: string }
+                  sizeBytes: { type: integer }
+            authResults: { type: array, items: { type: string }, description: "The mail servers' Authentication-Results headers (SPF/DKIM/DMARC), top first" }
+    HeldEmailRelease:
+      type: object
+      properties:
+        dryRun: { type: boolean, description: Show what would happen without changing anything }
+    HeldEmailReject:
+      type: object
+      properties:
+        note: { type: ["string", "null"], maxLength: 500 }
+    BuyerDomainsUpdate:
+      type: object
+      required: [emailDomains]
+      properties:
+        emailDomains:
+          type: array
+          maxItems: 20
+          items: { type: string, maxLength: 253 }
+          description: "e.g. [\"spartanapparel.com\"]; subdomains are included"
+    DownloadLogEntry:
+      type: object
+      required: [id, userId, userLabel, kind, itemId, orderId, filename, mode, at]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string }
+        userLabel: { type: string }
+        kind: { type: string, enum: [email_attachment, order_file, document] }
+        itemId: { type: string }
+        orderId: { type: ["string", "null"], format: uuid }
+        filename: { type: string }
+        mode: { type: string, description: "download, preview, xlsx or pdf" }
+        at: { type: string, format: date-time }
     IntakeRunRequest:
       type: object
       required: [dryRun]
@@ -2092,7 +2299,7 @@ components:
         uid: { type: integer }
         subject: { type: string }
         date: { type: ["string", "null"], format: date-time }
-        outcome: { type: string, enum: [stored, would_store, duplicate, not_matched, error] }
+        outcome: { type: string, enum: [stored, would_store, duplicate, not_matched, held, would_hold, error], description: "held / would_hold: the sender is not trusted and the email would create a new order, so it waits in the review queue" }
         orders:
           type: array
           items:
@@ -2118,7 +2325,7 @@ components:
         error: { type: ["string", "null"] }
     IntakeRunSummary:
       type: object
-      required: [dryRun, mailbox, folder, poScope, startDate, beforeStartDate, fromUid, scanned, candidates, stored, duplicates, skipped, ordersCreated, emails, errors]
+      required: [dryRun, mailbox, folder, poScope, startDate, beforeStartDate, fromUid, scanned, candidates, stored, duplicates, skipped, held, ordersCreated, emails, errors]
       properties:
         dryRun: { type: boolean }
         mailbox: { type: string }
@@ -2132,6 +2339,7 @@ components:
         stored: { type: integer }
         duplicates: { type: integer }
         skipped: { type: integer, description: Messages not about an allow-listed PO; never downloaded or stored }
+        held: { type: integer, description: Emails from untrusted senders put in the review queue instead of creating orders }
         ordersCreated: { type: array, items: { type: string } }
         emails:
           type: array

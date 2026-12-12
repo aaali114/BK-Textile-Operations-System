@@ -14,6 +14,7 @@ import {
 import { db, orderFilesTable, ordersTable } from "@workspace/db";
 import { getAuth } from "@clerk/express";
 import { getAuditActor } from "../lib/auditActor";
+import { logDownload } from "../lib/downloads";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
@@ -75,6 +76,7 @@ async function streamOrderFile(req: Request, res: Response, inline: boolean): Pr
     res.setHeader("X-Content-Type-Options", "nosniff");
     if (inline) res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'");
 
+    await logDownload(res, { kind: "order_file", itemId: fileRecord.id, orderId: fileRecord.orderId, filename: fileRecord.originalName, mode: inline ? "preview" : "download" });
     const stream = file.createReadStream();
     stream.on("error", (error) => {
       req.log.error({ err: error, orderId: fileRecord.orderId, fileId: fileRecord.id }, "Failed to stream order file");

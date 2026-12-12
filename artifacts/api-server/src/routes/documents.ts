@@ -1,4 +1,5 @@
 import { Router, type IRouter, type Response } from "express";
+import { logDownload } from "../lib/downloads";
 import {
   ApproveOrderDocumentBody, ApproveOrderDocumentParams, ApproveOrderDocumentResponse,
   CreateOrderDocumentBody, CreateOrderDocumentParams, CreateOrderDocumentResponse,
@@ -78,6 +79,7 @@ export function createDocumentsRouter(blobs: BlobStore & BlobReader = objectStor
       res.setHeader("Content-Disposition", `attachment; filename="${f.filename.replace(/[^\x20-\x7e]|["\;]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(f.filename)}`);
       res.setHeader("Cache-Control", "private, no-store");
       res.setHeader("X-Content-Type-Options", "nosniff");
+      await logDownload(res, { kind: "document", itemId: p.data.documentId, orderId: p.data.orderId, filename: f.filename, mode: q.data.format });
       res.send(f.content);
     } catch (e) { fail(res, e); }
   });

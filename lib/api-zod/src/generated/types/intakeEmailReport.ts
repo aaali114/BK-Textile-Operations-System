@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 import type { IntakeEmailReportAttachmentsItem } from './intakeEmailReportAttachmentsItem';
 import type { IntakeEmailReportOrdersItem } from './intakeEmailReportOrdersItem';
@@ -14,6 +14,7 @@ export interface IntakeEmailReport {
   subject: string;
   /** @nullable */
   date: Date | null;
+  /** held / would_hold: the sender is not trusted and the email would create a new order, so it waits in the review queue */
   outcome: IntakeEmailReportOutcome;
   orders: IntakeEmailReportOrdersItem[];
   attachments: IntakeEmailReportAttachmentsItem[];

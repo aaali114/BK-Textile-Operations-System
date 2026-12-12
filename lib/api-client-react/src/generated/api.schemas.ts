@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 export interface HealthStatus {
   status: string;
@@ -222,6 +222,8 @@ export interface OrderInput {
  * The buyer and BK invoice cannot be changed here (invoice changes go through the admin endpoint).
  */
 export interface OrderUpdate {
+  /** The order's updatedAt as the screen loaded it. If someone saved in between, the update is refused with 409 code edit_conflict (and the current order) instead of overwriting their change. */
+  expectedUpdatedAt?: string;
   /**
      * @minimum 1
      * @maximum 10000
@@ -1137,6 +1139,18 @@ export const EmailAttachmentExtractStatus = {
   not_applicable: 'not_applicable',
 } as const;
 
+/**
+ * macro: an Office file that can carry macros (warn: open with macros disabled). executable: a program or script; downloading is refused.
+ */
+export type EmailAttachmentRisk = typeof EmailAttachmentRisk[keyof typeof EmailAttachmentRisk];
+
+
+export const EmailAttachmentRisk = {
+  none: 'none',
+  macro: 'macro',
+  executable: 'executable',
+} as const;
+
 export interface EmailAttachment {
   id: string;
   filename: string;
@@ -1149,6 +1163,8 @@ export interface EmailAttachment {
      * @nullable
      */
   orderFileId: string | null;
+  /** macro: an Office file that can carry macros (warn: open with macros disabled). executable: a program or script; downloading is refused. */
+  risk?: EmailAttachmentRisk;
 }
 
 export type OrderEmailParseStatus = typeof OrderEmailParseStatus[keyof typeof OrderEmailParseStatus];
@@ -1331,6 +1347,97 @@ export interface BinItem {
   canPurge: boolean;
 }
 
+export type HeldStatus = typeof HeldStatus[keyof typeof HeldStatus];
+
+
+export const HeldStatus = {
+  held: 'held',
+  released: 'released',
+  rejected: 'rejected',
+} as const;
+
+export interface HeldEmail {
+  id: string;
+  subject: string;
+  fromAddress: string;
+  /** @nullable */
+  sentAt: string | null;
+  receivedAt: string;
+  /** Why it was held */
+  reason: string;
+  /** POs it would create orders for */
+  poNumbers: string[];
+  status: HeldStatus;
+  /** @nullable */
+  reviewedBy: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reviewNote: string | null;
+  createdAt: string;
+}
+
+export type HeldEmailDetailAttachmentsItem = {
+  filename: string;
+  contentType: string;
+  sizeBytes: number;
+};
+
+export type HeldEmailDetail = HeldEmail & {
+  toAddresses: string[];
+  ccAddresses: string[];
+  /** Plain text only. Render as text */
+  bodyText: string;
+  attachments: HeldEmailDetailAttachmentsItem[];
+  /** The mail servers' Authentication-Results headers (SPF/DKIM/DMARC), top first */
+  authResults: string[];
+};
+
+export interface HeldEmailRelease {
+  /** Show what would happen without changing anything */
+  dryRun?: boolean;
+}
+
+export interface HeldEmailReject {
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  note?: string | null;
+}
+
+export interface BuyerDomainsUpdate {
+  /**
+     * e.g. ["spartanapparel.com"]; subdomains are included
+     * @maxItems 20
+     * @items.maxLength 253
+     */
+  emailDomains: string[];
+}
+
+export type DownloadLogEntryKind = typeof DownloadLogEntryKind[keyof typeof DownloadLogEntryKind];
+
+
+export const DownloadLogEntryKind = {
+  email_attachment: 'email_attachment',
+  order_file: 'order_file',
+  document: 'document',
+} as const;
+
+export interface DownloadLogEntry {
+  id: string;
+  userId: string;
+  userLabel: string;
+  kind: DownloadLogEntryKind;
+  itemId: string;
+  /** @nullable */
+  orderId: string | null;
+  filename: string;
+  /** download, preview, xlsx or pdf */
+  mode: string;
+  at: string;
+}
+
 export interface IntakeRunRequest {
   /** True to see what would happen without writing anything */
   dryRun: boolean;
@@ -1341,6 +1448,9 @@ export interface IntakeRunRequest {
   rescanFromUid?: number;
 }
 
+/**
+ * held / would_hold: the sender is not trusted and the email would create a new order, so it waits in the review queue
+ */
 export type IntakeEmailReportOutcome = typeof IntakeEmailReportOutcome[keyof typeof IntakeEmailReportOutcome];
 
 
@@ -1349,6 +1459,8 @@ export const IntakeEmailReportOutcome = {
   would_store: 'would_store',
   duplicate: 'duplicate',
   not_matched: 'not_matched',
+  held: 'held',
+  would_hold: 'would_hold',
   error: 'error',
 } as const;
 
@@ -1377,6 +1489,7 @@ export interface IntakeEmailReport {
   subject: string;
   /** @nullable */
   date: string | null;
+  /** held / would_hold: the sender is not trusted and the email would create a new order, so it waits in the review queue */
   outcome: IntakeEmailReportOutcome;
   orders: IntakeEmailReportOrdersItem[];
   attachments: IntakeEmailReportAttachmentsItem[];
@@ -1404,6 +1517,8 @@ export interface IntakeRunSummary {
   duplicates: number;
   /** Messages not about an allow-listed PO; never downloaded or stored */
   skipped: number;
+  /** Emails from untrusted senders put in the review queue instead of creating orders */
+  held: number;
   ordersCreated: string[];
   emails: IntakeEmailReport[];
   errors: string[];
@@ -1531,12 +1646,26 @@ export interface DashboardSummary {
 }
 
 export type GetOrdersParams = {
-search?: string;
-status?: OrderStatus;
+  search?: string;
+  status?: OrderStatus;
+};
+
+export type ListHeldEmailsParams = {
+  status?: HeldStatus;
+};
+
+export type GetDownloadLogParams = {
+  orderId?: string;
+  userId?: string;
+  /**
+   * @minimum 1
+   * @maximum 1000
+   */
+  limit?: number;
 };
 
 export type GetWorkItemsParams = {
-department?: Department;
-status?: WorkItemStatus;
+  department?: Department;
+  status?: WorkItemStatus;
 };
 

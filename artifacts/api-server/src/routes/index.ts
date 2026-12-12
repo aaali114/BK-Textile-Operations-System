@@ -12,10 +12,12 @@ import adminRouter from "./admin";
 import dashboardsRouter from "./dashboards";
 import { createDocumentsRouter } from "./documents";
 import { createArchiveRouter } from "./archive";
+import { createIntakeReviewRouter } from "./intakeReview";
+import type { IntakeScope } from "../intake/held";
 import type { BlobReader, BlobRemover, BlobStore } from "../intake/run";
 
 /** The API, behind the access guard (default deny; see RULES in lib/access.ts). */
-export function createApiRouter(opts: { getUserId?: (req: import("express").Request) => string | null; getSecondFactor?: (req: import("express").Request) => boolean | null; lookup?: ProfileLookup; blobs?: BlobStore & BlobReader & BlobRemover } = {}): IRouter {
+export function createApiRouter(opts: { getUserId?: (req: import("express").Request) => string | null; getSecondFactor?: (req: import("express").Request) => boolean | null; lookup?: ProfileLookup; blobs?: BlobStore & BlobReader & BlobRemover; intakeScope?: () => IntakeScope } = {}): IRouter {
   const router: IRouter = Router();
   router.use(accessGuard(opts));
   router.use(healthRouter);
@@ -27,6 +29,7 @@ export function createApiRouter(opts: { getUserId?: (req: import("express").Requ
   router.use(orderEmailsRouter);
   router.use(createDocumentsRouter(opts.blobs));
   router.use(createArchiveRouter(opts.blobs));
+  router.use(createIntakeReviewRouter(opts.blobs, opts.intakeScope));
   router.use(adminRouter);
   router.use(workRouter);
   router.use(materialsRouter);

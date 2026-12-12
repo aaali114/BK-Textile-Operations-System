@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, ne, or } from "drizzle-orm";
+import { fileRisk, type FileRisk } from "./downloads";
 import {
   activityTable,
   colourwaysTable,
@@ -138,8 +139,8 @@ async function attachmentsFor(emailIds: string[]) {
     .from(sourceEmailAttachmentsTable)
     .where(inArray(sourceEmailAttachmentsTable.emailId, emailIds))
     .orderBy(asc(sourceEmailAttachmentsTable.createdAt));
-  const byEmail = new Map<string, Omit<typeof rows[number], "emailId">[]>();
-  for (const { emailId, ...rest } of rows) byEmail.set(emailId, [...(byEmail.get(emailId) ?? []), rest]);
+  const byEmail = new Map<string, (Omit<typeof rows[number], "emailId"> & { risk: FileRisk })[]>();
+  for (const { emailId, ...rest } of rows) byEmail.set(emailId, [...(byEmail.get(emailId) ?? []), { ...rest, risk: fileRisk(rest.filename, rest.contentType) }]);
   return byEmail;
 }
 
@@ -222,6 +223,7 @@ export async function updateOrderEmail(
 export async function findOrderEmailAttachment(orderId: string, emailId: string, attachmentId: string) {
   const [row] = await db
     .select({
+      id: sourceEmailAttachmentsTable.id,
       filename: sourceEmailAttachmentsTable.filename,
       contentType: sourceEmailAttachmentsTable.contentType,
       sizeBytes: sourceEmailAttachmentsTable.sizeBytes,

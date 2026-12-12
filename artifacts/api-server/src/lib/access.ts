@@ -115,6 +115,12 @@ export const RULES: [method: string, path: RegExp, need: Requirement][] = [
   ["PUT", /^\/admin\/invoice-counter$/, { permission: "invoice_override" }],
   ["PUT", /^\/admin\/orders\/[^/]+\/invoice$/, { permission: "invoice_override" }],
   ["POST", /^\/admin\/intake\/run$/, { permission: "intake_run" }],
+  // emails held because the sender is not trusted: reviewing needs merchandising Write; releasing creates orders, so also commercial_edit
+  ["GET", /^\/intake\/held(\/[^/]+)?$/, { area: "merchandising", level: "write" }],
+  ["POST", /^\/intake\/held\/[^/]+\/release$/, { area: "merchandising", level: "write", permission: "commercial_edit" }],
+  ["POST", /^\/intake\/held\/[^/]+\/reject$/, { area: "merchandising", level: "write" }],
+  ["PUT", /^\/admin\/buyers\/[^/]+\/domains$/, { manageUsers: true }],
+  ["GET", /^\/admin\/download-log$/, { manageUsers: true }],
   ["POST", /^\/admin\/orders\/[^/]+\/reapply-emails$/, { permission: "intake_run" }],
   // user administration
   ["GET", /^\/admin\/users$/, { manageUsers: true }],

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 import type { OrderStatus } from './orderStatus';
 import type { Priority } from './priority';
@@ -12,6 +12,8 @@ import type { Priority } from './priority';
  * The buyer and BK invoice cannot be changed here (invoice changes go through the admin endpoint).
  */
 export interface OrderUpdate {
+  /** The order's updatedAt as the screen loaded it. If someone saved in between, the update is refused with 409 code edit_conflict (and the current order) instead of overwriting their change. */
+  expectedUpdatedAt?: Date;
   /**
      * @minimum 1
      * @maximum 10000
