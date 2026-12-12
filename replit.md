@@ -130,6 +130,16 @@ The business coordinates merchandising, sampling, outsourced yarn/knitting/dyein
 
 - Backend changes arrive as GitHub pull requests for the user to review; Replit stays frontend-only.
 
+## Untrusted email, logs and conflicts
+
+- **Sender check** (`artifacts/api-server/src/intake/sender.ts`): an email changes data automatically only if its From domain is trusted (a buyer's email domains, `INTAKE_TRUSTED_DOMAINS`, or the orders mailbox's own domain) and BK's mail server did not report it as forged. Otherwise: an email about an **existing order** is linked as **needs review** (nothing changes until a merchandiser confirms it on the order); an email that would **create a new order** is **held** in `bk_intake_held` (no order, no invoice number) until someone releases or rejects it (`/api/intake/held`, release needs merchandising Write + `commercial_edit`). Manual .eml uploads and released emails count as checked by a person.
+- **Buyers' email domains:** `PUT /api/admin/buyers/:id/domains` (administrators/deputies), logged.
+- **Append-only logs:** `bk_activity` and `bk_download_log` reject updates and deletes at the database level (migration 0012); the only allowed change is the database blanking `order_id`/`source_email_id` when that order or email is purged.
+- **Download log:** every download/preview of an email attachment, order file or document is recorded (`GET /api/admin/download-log`, administrators/deputies).
+- **Risky attachments:** each attachment carries `risk` (`none` / `macro` / `executable`); programs and scripts can't be downloaded (403 `blocked_file_type`); macro-enabled Office files are flagged.
+- **Edit conflicts:** `PATCH /api/orders/:id` with `expectedUpdatedAt` (the updatedAt the screen loaded) is refused with 409 `edit_conflict` and the current order if someone saved in between.
+- **Checks on every PR** (`.github/workflows/ci.yml`): `replit/*` branches may not touch backend or shared files; generated code must match `openapi.yaml`; typecheck; backend tests (`pnpm --filter @workspace/api-server test`, including "every route has an access rule"); frontend tests; server build; no high-severity vulnerable libraries. A new API route needs a rule in `lib/access.ts` or the test fails.
+
 ## Security settings (API server)
 
 Code: `artifacts/api-server/src/lib/security.ts` (headers, origins, rate limits, error replies) and `lib/access.ts` (email gate, two-step rule). Settings are Replit Secrets / environment variables:
@@ -139,6 +149,9 @@ Code: `artifacts/api-server/src/lib/security.ts` (headers, origins, rate limits,
 | `STAFF_EMAIL_DOMAINS` | `bktextile.com` | Accounts not yet approved must use this domain; others show as disabled and cannot be approved. Approved accounts are untouched. Unset = no gate. |
 | `STAFF_EMAIL_EXCEPTIONS` | comma-separated addresses | Individual non-company addresses that may still be approved. |
 | `REQUIRE_ADMIN_MFA` | `true` | Administrators and deputies get no access (code `mfa_required`) until their session used two-step verification (Clerk `fva` claim). Turn on only after two-step is enabled in the Auth pane and each admin/deputy has set it up. |
+| `INTAKE_TRUSTED_DOMAINS` | e.g. `agent.com` | Extra sender domains whose email may change orders automatically (besides each buyer's email domains, set on the buyer, and the orders mailbox's own domain, which is always trusted for staff forwards). |
+| `INTAKE_AUTH_SERVER` | the name BK's mail server writes in `Authentication-Results`, e.g. `mail.bktextile.com` | Only that server's SPF/DKIM/DMARC verdict is believed; a forged "fail" makes the sender untrusted. Unset = authenticity unknown, domain only. |
+| `INTAKE_REQUIRE_SENDER_AUTH` | `true` | Also require an SPF/DKIM/DMARC pass from that server. |
 | `ALLOWED_ORIGINS` | e.g. `https://app.bktextile.com` | Extra web addresses allowed to call the API cross-origin. Not needed when the screens and API share one address (they do); Replit's own domains are added automatically. |
 
 - **Cross-site protection:** any request that changes data (POST/PUT/PATCH/DELETE) must come from the app's own address or a listed origin (checked from `Origin`/`Referer`), else 403 `cross_site_blocked`. CORS gives cross-origin access only to listed origins.

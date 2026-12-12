@@ -457,3 +457,43 @@ with a `code` in the JSON error. Show these clearly instead of a generic error:
 6. Users & access, administrators/deputies: show each person's
    **two-step verification** state only if the API provides it later; no
    change needed now.
+
+## Brief: held emails, sender review, buyer domains, conflicts (API 0.12.0)
+
+Frontend only (`artifacts/bk-textile`). Generated hooks are already in the repo.
+
+1. **Held emails page** (navigation "Held emails" with a count badge, visible
+   with merchandising Write; `useListHeldEmails({ status: "held" })`). Table:
+   received, from, subject, PO numbers, reason. Opening one
+   (`useGetHeldEmail`) shows from/to/cc, the plain-text body (render as text,
+   never HTML), attachment names, and the authenticity lines (`authResults`,
+   small grey monospace). Actions:
+   - "Preview" → `useReleaseHeldEmail` with `{ dryRun: true }`; show the orders
+     it would create (`ordersCreated`, and each email's `orders`).
+   - "Release" (only for users with `commercial_edit`) → `{ dryRun: false }`;
+     confirm first: "This creates the order(s) and BK invoice number(s). Only
+     release if you are sure the email is genuine."
+   - "Reject" with an optional note → `useRejectHeldEmail`.
+   - A tab or filter for released / rejected (status filter).
+2. **Order emails tab:** for links with `matchStatus: "needs_review"`, show
+   `matchReason` (it now explains, e.g. "sender … is not on a known buyer or
+   trusted domain") and keep the existing Confirm / Not this order buttons.
+3. **Mailbox run results:** show the new outcome `held` / `would_hold` ("Held
+   for review — sender not trusted") and the summary's `held` count.
+4. **Buyers' email domains** (administrators/deputies, e.g. on Users & access
+   or a small "Buyers" panel): list buyers (`useGetBuyers`) with their
+   `emailDomains`; edit as a comma-separated field → `useSetBuyerDomains`
+   (`{ emailDomains: [...] }`). Show the API's 400 message for invalid input.
+   Help text: "Email from these domains can update orders automatically.
+   Anything else waits for review."
+5. **Edit conflicts:** when saving an order (`useUpdateOrder`), send
+   `expectedUpdatedAt: order.updatedAt` (the value loaded). On 409 with
+   `code: "edit_conflict"`, keep the user's form, show "Someone else changed
+   this order while you were editing" with the current values from `current`,
+   and offer "Reload and re-apply my changes".
+6. **Attachments:** `risk: "macro"` → a warning badge "Macros — open with
+   macros disabled"; `risk: "executable"` → no download button, badge
+   "Blocked — program file".
+7. **Download log** (administrators/deputies; `useGetDownloadLog`): on the
+   order page, a small "Downloads" panel (`{ orderId }`) listing who opened
+   which file and when.
