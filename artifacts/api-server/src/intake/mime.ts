@@ -17,6 +17,8 @@ export type ParsedEmail = {
   forwardedSubjects: string[];
   bodyText: string;
   forwardedVia: string | null;
+  /** Authentication-Results headers, top (added last, by the receiving server) first. */
+  authResults: string[];
   attachments: ParsedAttachment[];
 };
 
@@ -162,6 +164,7 @@ export async function parseEml(raw: Buffer): Promise<ParsedEmail> {
     forwardedSubjects: blocks.map((b) => b.subject).filter(Boolean),
     bodyText,
     forwardedVia: typeof deliveredTo === "string" ? deliveredTo : null,
+    authResults: m.headerLines.filter((h) => h.key === "authentication-results").map((h) => h.line.replace(/^authentication-results:\s*/i, "")),
     attachments: m.attachments.map((a) => ({
       filename: a.filename ?? "attachment",
       contentType: (a.contentType ?? "application/octet-stream").toLowerCase(),

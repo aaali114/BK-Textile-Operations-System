@@ -5,6 +5,7 @@ import {
   buyersTable,
   db,
   intakeCursorTable,
+  intakeHeldTable,
   invoiceCounterTable,
   invoiceYear,
   ordersTable,
@@ -19,6 +20,7 @@ import { findPoKeys, invoiceNumbersIn, matchEmail, type KnownOrder, type OrderLi
 import { parseEml, type ParsedEmail } from "./mime";
 import { extractPoSheets, type PoSheetData } from "./poSheet";
 import { isSpreadsheet, readWorkbook, sheetsToText } from "./spreadsheet";
+import { checkSender, TRUST_ALL, type SenderPolicy } from "./sender";
 import { mentionsCompany, poKey, sameCompany } from "./text";
 import { extractTrimsSheet, type TrimRow } from "./trimsSheet";
 
@@ -70,7 +72,7 @@ export type IntakeEmailReport = {
   uid: number;
   subject: string;
   date: string | null;
-  outcome: "stored" | "would_store" | "duplicate" | "not_matched" | "error";
+  outcome: "stored" | "would_store" | "duplicate" | "not_matched" | "held" | "would_hold" | "error";
   orders: { invoiceRef: string | null; poNumber: string | null; matchStatus: string; matchMethod: string; created: boolean }[];
   attachments: { filename: string; kind: string; changes: number; warnings: string[]; skipped: string | null }[];
   error: string | null;
@@ -90,6 +92,8 @@ export type IntakeRunSummary = {
   stored: number;
   duplicates: number;
   skipped: number;
+  /** Emails from untrusted senders put in the review queue instead of creating orders. */
+  held: number;
   ordersCreated: string[];
   emails: IntakeEmailReport[];
   errors: string[];
@@ -108,6 +112,8 @@ export async function runIntake(opts: {
   /** Mail that reached the mailbox before this moment is skipped without being downloaded. */
   startDate?: Date | null;
   rescanFromUid?: number;
+  /** Which senders may change data automatically (see sender.ts). Omitted = trust every sender. */
+  senderPolicy?: SenderPolicy;
 }): Promise<IntakeRunSummary> {
   const lockClient = await pool.connect();
   try {
@@ -123,12 +129,12 @@ export async function runIntake(opts: {
   }
 }
 
-async function runLocked({ source, blobs, dryRun, poAllowlist, allPos = false, startDate = null, rescanFromUid }: Parameters<typeof runIntake>[0]): Promise<IntakeRunSummary> {
+async function runLocked({ source, blobs, dryRun, poAllowlist, allPos = false, startDate = null, rescanFromUid, senderPolicy = TRUST_ALL }: Parameters<typeof runIntake>[0]): Promise<IntakeRunSummary> {
   const allowPo = (key: string) => allPos || poAllowlist.has(key);
   const summary: IntakeRunSummary = {
     dryRun, mailbox: source.mailbox, folder: source.folder, fromUid: 0,
     poScope: allPos ? "all" : [...poAllowlist].join(", "), startDate: startDate?.toISOString() ?? null, beforeStartDate: 0,
-    scanned: 0, candidates: 0, stored: 0, duplicates: 0, skipped: 0, ordersCreated: [], emails: [], errors: [],
+    scanned: 0, candidates: 0, stored: 0, duplicates: 0, skipped: 0, held: 0, ordersCreated: [], emails: [], errors: [],
   };
   const skippedUids: number[] = [];
   const { uidValidity } = await source.open();
@@ -235,6 +241,30 @@ async function runLocked({ source, blobs, dryRun, poAllowlist, allPos = false, s
           }
         }
         const newPos = [...new Set([...poNumbersInSubject, ...sheets.keys()])];
+        // ---- sender check: mail from an untrusted sender never changes data on its own
+        const sender = checkSender(email.fromAddress, email.authResults, senderPolicy);
+        if (!sender.trusted) {
+          const wouldCreate = newPos.filter((p) => allowPo(p) && sheets.has(p) && !simulated.has(p) && !orders.some((o) => o.poNumber && poKey(o.poNumber) === p));
+          if (wouldCreate.length) {
+            // a new order (and invoice number) only once a person has checked it
+            rep.attachments.push({ filename: "-", kind: "note", changes: 0, warnings: [`Held for review: ${sender.reason}. PO ${wouldCreate.join(", ")} becomes an order only when someone releases it.`], skipped: null });
+            if (dryRun) {
+              rep.outcome = "would_hold";
+              summary.held++;
+              continue;
+            }
+            const held = await holdEmail(email, env, source, blobs, sender.reason!, wouldCreate);
+            rep.outcome = held ? "held" : "duplicate";
+            if (held) summary.held++;
+            else summary.duplicates++;
+            continue;
+          }
+          for (const l of links) {
+            l.matchStatus = "needs_review";
+            l.matchReason = `${l.matchReason}; needs review: ${sender.reason}`;
+          }
+          if (links.length) rep.attachments.push({ filename: "-", kind: "note", changes: 0, warnings: [`Needs review: ${sender.reason}. Nothing changes until someone confirms it on the order.`], skipped: null });
+        }
         for (const po of newPos.filter((p) => allowPo(p) && !simulated.has(p) && !orders.some((o) => o.poNumber && poKey(o.poNumber) === p))) {
           const sheet = sheets.get(po);
           if (!sheet) {
@@ -296,7 +326,7 @@ async function runLocked({ source, blobs, dryRun, poAllowlist, allPos = false, s
       }
       await db.insert(activityTable).values({
         actor: "Email intake",
-        description: `Mailbox run: ${summary.scanned} scanned, ${summary.stored} stored, ${summary.duplicates} already stored, ${summary.skipped} skipped${summary.beforeStartDate ? `, ${summary.beforeStartDate} before the start date` : ""}${summary.errors.length ? `, ${summary.errors.length} error(s)` : ""}`,
+        description: `Mailbox run: ${summary.scanned} scanned, ${summary.stored} stored, ${summary.duplicates} already stored, ${summary.skipped} skipped${summary.held ? `, ${summary.held} held for review` : ""}${summary.beforeStartDate ? `, ${summary.beforeStartDate} before the start date` : ""}${summary.errors.length ? `, ${summary.errors.length} error(s)` : ""}`,
         entityType: "intake",
         entityId: source.mailbox,
         source: "email_intake",
@@ -469,6 +499,29 @@ async function storeAndApply(
       rep.attachments.push({ filename: a.filename, kind: a.kind, changes: 0, warnings: a.extractError ? [a.extractError] : [], skipped: null });
     }
   });
+}
+
+/** Puts an untrusted email that would create orders into the review queue. False when it is already there. */
+async function holdEmail(email: ParsedEmail, env: Envelope, source: MailSource, blobs: BlobStore, reason: string, poNumbers: string[]): Promise<boolean> {
+  const [already] = await db.select({ id: intakeHeldTable.id }).from(intakeHeldTable).where(eq(intakeHeldTable.messageId, email.messageId));
+  if (already) return false;
+  const rawPath = await blobs.put(await source.fetchRaw(env.uid), "message/rfc822");
+  const inserted = await db
+    .insert(intakeHeldTable)
+    .values({ messageId: email.messageId, mailbox: source.mailbox, imapFolder: source.folder, imapUid: env.uid, subject: email.subject, fromAddress: email.fromAddress || "unknown", sentAt: dateOf(email, env), receivedAt: env.internalDate ?? new Date(), rawObjectPath: rawPath, reason, poNumbers })
+    .onConflictDoNothing()
+    .returning({ id: intakeHeldTable.id });
+  if (!inserted.length) return false;
+  await db.insert(activityTable).values({
+    actor: "Email intake",
+    description: `Held for review: "${email.subject}" from ${email.fromAddress || "unknown sender"} (PO ${poNumbers.join(", ")}): ${reason}`,
+    entityType: "intake",
+    entityId: inserted[0]!.id,
+    source: "email_intake",
+    action: "intake.held",
+    details: { from: email.fromAddress, poNumbers, reason },
+  });
+  return true;
 }
 
 /** Orders referenced by IDs, used in tests and reports. */

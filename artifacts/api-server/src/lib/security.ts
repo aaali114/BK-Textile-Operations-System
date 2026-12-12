@@ -140,6 +140,7 @@ export function sensitiveLimits(): RequestHandler {
     ["POST", /^\/orders\/[^/]+\/files\/upload-url$/, rateLimits.uploads],
     ["POST", /^\/admin\/intake\/run$/, rateLimits.intake],
     ["POST", /^\/admin\/orders\/[^/]+\/reapply-emails$/, rateLimits.intake],
+    ["POST", /^\/intake\/held\/[^/]+\/release$/, rateLimits.intake],
     ["POST", /^\/orders\/[^/]+\/documents\/[^/]+\/approve$/, rateLimits.sensitive],
     ["DELETE", /^\/admin\/bin\//, rateLimits.sensitive],
     ["PUT", /^\/admin\/users\//, rateLimits.sensitive],

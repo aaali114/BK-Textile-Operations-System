@@ -3,9 +3,12 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 
+/**
+ * held / would_hold: the sender is not trusted and the email would create a new order, so it waits in the review queue
+ */
 export type IntakeEmailReportOutcome = typeof IntakeEmailReportOutcome[keyof typeof IntakeEmailReportOutcome];
 
 
@@ -14,5 +17,7 @@ export const IntakeEmailReportOutcome = {
   would_store: 'would_store',
   duplicate: 'duplicate',
   not_matched: 'not_matched',
+  held: 'held',
+  would_hold: 'would_hold',
   error: 'error',
 } as const;

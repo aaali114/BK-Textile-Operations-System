@@ -12,6 +12,7 @@ import {
 import { accessFrom } from "../lib/access";
 import { ArchiveError, setEmailLink } from "../lib/archive";
 import { getAuditActor } from "../lib/auditActor";
+import { fileRisk, logDownload } from "../lib/downloads";
 import { objectStorageBlobs } from "../intake/service";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import {
@@ -91,6 +92,11 @@ router.get("/orders/:orderId/emails/:emailId/attachments/:attachmentId/content",
     res.status(404).json({ error: "Attachment not found" });
     return;
   }
+  if (fileRisk(attachment.filename, attachment.contentType) === "executable") {
+    // programs and scripts from outside are never handed to staff computers
+    res.status(403).json({ error: "This attachment is a program or script, which can harm your computer, so it can't be downloaded. Ask the sender for a PDF or Excel file instead.", code: "blocked_file_type" });
+    return;
+  }
   try {
     const file = await objectStorage.getObjectEntityFile(attachment.objectPath);
     const fallback = attachment.filename.replace(/[^\x20-\x7e]|["\;]/g, "_") || "attachment";
@@ -100,6 +106,7 @@ router.get("/orders/:orderId/emails/:emailId/attachments/:attachmentId/content",
     res.setHeader("Content-Disposition", `attachment; filename="${fallback}"; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`);
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
+    await logDownload(res, { kind: "email_attachment", itemId: attachment.id, orderId: params.data.orderId, filename: attachment.filename, mode: "download" });
     const stream = file.createReadStream();
     stream.on("error", (error) => {
       req.log.error({ err: error, attachmentId: params.data.attachmentId }, "Failed to stream email attachment");

@@ -53,3 +53,6 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# backend test bundles
+artifacts/api-server/test/.out/

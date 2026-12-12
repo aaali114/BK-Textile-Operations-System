@@ -3,11 +3,11 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 import type { OrderStatus } from './orderStatus';
 
 export type GetOrdersParams = {
-search?: string;
-status?: OrderStatus;
+  search?: string;
+  status?: OrderStatus;
 };

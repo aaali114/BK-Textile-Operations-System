@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * B.K. Textile operations API
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 import type { IntakeEmailReport } from './intakeEmailReport';
 
@@ -27,6 +27,8 @@ export interface IntakeRunSummary {
   duplicates: number;
   /** Messages not about an allow-listed PO; never downloaded or stored */
   skipped: number;
+  /** Emails from untrusted senders put in the review queue instead of creating orders */
+  held: number;
   ordersCreated: string[];
   emails: IntakeEmailReport[];
   errors: string[];

@@ -124,6 +124,12 @@ router.get("/orders/:orderId/activity", async (req, res): Promise<void> => {
   res.json(GetOrderActivityResponse.parse(rows));
 });
 
+class EditConflict extends Error {
+  constructor(public current: typeof ordersTable.$inferSelect) {
+    super("edit conflict");
+  }
+}
+
 router.patch("/orders/:orderId", async (req, res): Promise<void> => {
   const params = UpdateOrderParams.safeParse(req.params);
   if (!params.success) {
@@ -192,6 +198,10 @@ router.patch("/orders/:orderId", async (req, res): Promise<void> => {
       const [before] = await tx.select().from(ordersTable).where(eq(ordersTable.id, params.data.orderId));
       if (!before) return null;
       if (before.archivedAt) throw new OrderInputError(409, "This order is in the Bin. Restore it before making changes.");
+      // Edit-conflict check: the screen sends the updatedAt it loaded; if someone saved in between, refuse instead of overwriting.
+      if (data.expectedUpdatedAt !== undefined && new Date(data.expectedUpdatedAt).getTime() !== before.updatedAt.getTime()) {
+        throw new EditConflict(before);
+      }
       if (before.buyerId && data.buyer !== undefined && data.buyer.trim() !== before.buyer) {
         throw new OrderInputError(400, "The buyer of an invoiced order cannot be changed.");
       }
@@ -244,6 +254,10 @@ router.patch("/orders/:orderId", async (req, res): Promise<void> => {
       return order;
     });
   } catch (error) {
+    if (error instanceof EditConflict) {
+      res.status(409).json({ error: "Someone else changed this order while you were editing. Reload to see their changes, then make yours again.", code: "edit_conflict", current: GetOrderResponse.parse(error.current) });
+      return;
+    }
     if (error instanceof OrderInputError) {
       res.status(error.status).json({ error: error.message });
       return;

@@ -1,0 +1,76 @@
+# Checks on every pull request and on main. A PR should only be merged when these pass.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The Replit Agent builds screens only. Its branches (replit/...) may not change the
+      # server, the database, the API contract, generated code, CI or build settings.
+      - name: Frontend/backend boundary (replit/* branches)
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'replit/')
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE"..."$HEAD")
+          blocked=$(printf '%s\n' "$changed" | grep -E '^(artifacts/api-server/|lib/db/|lib/api-spec/|lib/api-zod/|lib/api-client-react/|scripts/|\.github/|pnpm-workspace\.yaml$|package\.json$|replit\.md$)' || true)
+          if [ -n "$blocked" ]; then
+            echo "::error::A replit/* branch changed backend or shared files (owned by the backend; see replit.md):"
+            printf '%s\n' "$blocked"
+            exit 1
+          fi
+          echo "Only frontend files changed."
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install (exact versions from the lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Generated code matches the API contract
+        run: |
+          (cd lib/api-spec && pnpm exec orval --config ./orval.config.ts)
+          if ! git diff --quiet -- lib/api-zod lib/api-client-react; then
+            echo "::error::lib/api-zod or lib/api-client-react differ from what openapi.yaml generates. Never edit generated code by hand; change openapi.yaml and run codegen."
+            git diff --stat -- lib/api-zod lib/api-client-react
+            exit 1
+          fi
+
+      - name: Type check (all packages)
+        run: pnpm run typecheck
+
+      - name: Backend tests (route access rules, sender checks)
+        run: pnpm --filter @workspace/api-server run test
+
+      - name: Frontend tests
+        run: pnpm --filter @workspace/bk-textile run test
+
+      - name: Server build
+        run: pnpm --filter @workspace/api-server run build
+
+      - name: No high-severity vulnerable libraries
+        run: pnpm audit --prod --audit-level high
