@@ -10,10 +10,10 @@
   },
   "private": true,
   "dependencies": {
-    "@replit/connectors-sdk": "^0.4.3"
+    "@replit/connectors-sdk": "^0.9.0"
   },
   "devDependencies": {
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.3",
     "typescript": "~5.9.3"
   }
 }
